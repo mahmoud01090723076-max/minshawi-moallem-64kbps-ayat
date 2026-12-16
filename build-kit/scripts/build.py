@@ -145,19 +145,24 @@ def align_blocks(blocks, texts, min_cov=0.25):
     for b, t in zip(blocks, tok):
         b["tok"] = t
     INF = 1e9
+    kmax = min(14, max(1, C - V + 2))
     dp = [[INF] * (V + 1) for _ in range(C + 1)]
     back = [[None] * (V + 1) for _ in range(C + 1)]
     dp[0][0] = 0.0
     for c in range(1, C + 1):
         for v in range(1, V + 1):
-            for k in range(1, 6):
+            for k in range(1, kmax + 1):
                 if c - k < 0 or dp[c - k][v - 1] >= INF:
                     continue
                 toks = []
                 for x in range(c - k, c):
                     toks += blocks[x]["tok"]
                 s = sim(toks, texts[v - 1])
-                cost = dp[c - k][v - 1] + (1.0 - s) + 0.01 * (k - 1)
+                # length agreement: the sheikh's chunk count per verse should
+                # roughly match the verse's own word count
+                nb, nv = max(1, len(toks)), max(1, len(texts[v - 1]))
+                cost = dp[c - k][v - 1] + (1.0 - s) + 0.01 * (k - 1) \
+                    + 0.35 * min(1.0, abs(1.0 - nb / nv))
                 if cost < dp[c][v]:
                     dp[c][v] = cost
                     back[c][v] = (k, s)
@@ -187,18 +192,40 @@ def speech_offset(db, t, direction, thr):
     return i * 0.010
 
 
-def boundary_between(db, t_left, t_right):
-    """Quietest 10 ms frame strictly inside (t_left, t_right)."""
-    i0 = int(np.ceil(t_left / 0.010))
-    i1 = int(np.floor(t_right / 0.010))
+def boundary_between(db, t_left, t_right, thr=-35.0):
+    """Cut in the middle of the widest silence between two teaching blocks.
+
+    The pitch classifier can stretch a children unit past its real end, so a
+    narrow window around the unit edges can land inside the next word.  Search
+    the whole gap between the two blocks instead, take the longest run of
+    frames below `thr`, and cut at its centre; fall back to the quietest frame
+    when nothing is below the threshold.
+    """
+    i0 = max(0, int(np.ceil(t_left / 0.010)))
+    i1 = min(len(db), int(np.floor(t_right / 0.010)))
     if i1 <= i0:
         t = (t_left + t_right) / 2
         return t, float(db[min(len(db) - 1, int(t / 0.010))])
     seg = db[i0:i1]
-    # smooth over 3 frames so a single dip does not win
-    k = np.ones(3) / 3
-    sm = np.convolve(seg, k, mode="same")
-    j = int(np.argmin(sm))
+    quiet = seg < thr
+    best = (0, 0, 0)   # length, start, end
+    i = 0
+    while i < len(quiet):
+        if quiet[i]:
+            j = i
+            while j < len(quiet) and quiet[j]:
+                j += 1
+            if (j - i) > best[0]:
+                best = (j - i, i, j)
+            i = j
+        else:
+            i += 1
+    if best[0] >= 4:            # at least 40 ms of real silence
+        j = (best[1] + best[2]) // 2
+    else:
+        k = np.ones(3) / 3
+        sm = np.convolve(seg, k, mode="same")
+        j = int(np.argmin(sm))
     return (i0 + j) * 0.010, float(seg[j])
 
 
@@ -288,7 +315,7 @@ def main():
     seq_groups += groups
     bounds = []
     for i in range(len(seq_groups) - 1):
-        t, lvl = boundary_between(db, seq_groups[i]["end"] - 0.10, seq_groups[i + 1]["start"] + 0.10)
+        t, lvl = boundary_between(db, seq_groups[i]["end"] - 1.2, seq_groups[i + 1]["start"] + 0.7)
         bounds.append((t, lvl))
     last_end = min(duration, seq_groups[-1]["end"] + 0.45)
 
