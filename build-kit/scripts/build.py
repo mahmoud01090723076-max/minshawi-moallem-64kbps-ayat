@@ -248,7 +248,8 @@ def main():
     lead = []
     for idx in range(min(2, len(blocks))):
         toks = normalize(blocks[idx]["text"])
-        is_bas = sim(toks, BASMALA_TOKENS) > 0.6 or toks[:3] == BASMALA_TOKENS[:3]
+        is_bas = (sim(toks, BASMALA_TOKENS) > 0.6 or toks[:3] == BASMALA_TOKENS[:3]
+                  or toks[:2] == ["بسم", "الله"])
         is_ist = sum(1 for w in ISTIADHA_HINT if w in toks) >= 2
         if is_bas and args.surah != 1:
             lead.append((idx, "basmala"))

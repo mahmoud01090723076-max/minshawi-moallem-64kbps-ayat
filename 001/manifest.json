@@ -1,0 +1,129 @@
+{
+ "surah": 1,
+ "ayah_count": 7,
+ "bitrate": "64k",
+ "channels": 1,
+ "sample_rate": 44100,
+ "source": "/home/sandbox/work/src/001.mp3",
+ "teacher_repeat": true,
+ "pitch_adult_hz": 190.1,
+ "pitch_kids_hz": 382.6,
+ "units": 16,
+ "blocks": 8,
+ "range_start": 0.0,
+ "range_end": 83.67,
+ "ayahs": [
+  {
+   "ayah": 1,
+   "file": "001_001.mp3",
+   "start": 0.0,
+   "end": 18.36,
+   "duration": 18.36,
+   "sim": 1.0,
+   "sheikh": [
+    10.32,
+    13.58
+   ],
+   "kids": [
+    14.36,
+    17.65
+   ]
+  },
+  {
+   "ayah": 2,
+   "file": "001_002.mp3",
+   "start": 18.36,
+   "end": 27.43,
+   "duration": 9.07,
+   "sim": 0.75,
+   "sheikh": [
+    18.36,
+    22.43
+   ],
+   "kids": [
+    22.43,
+    27.32
+   ]
+  },
+  {
+   "ayah": 3,
+   "file": "001_003.mp3",
+   "start": 27.43,
+   "end": 34.09,
+   "duration": 6.66,
+   "sim": 1.0,
+   "sheikh": [
+    27.62,
+    30.29
+   ],
+   "kids": [
+    31.14,
+    33.85
+   ]
+  },
+  {
+   "ayah": 4,
+   "file": "001_004.mp3",
+   "start": 34.09,
+   "end": 41.06,
+   "duration": 6.97,
+   "sim": 0.667,
+   "sheikh": [
+    34.28,
+    36.89
+   ],
+   "kids": [
+    37.81,
+    40.44
+   ]
+  },
+  {
+   "ayah": 5,
+   "file": "001_005.mp3",
+   "start": 41.06,
+   "end": 51.25,
+   "duration": 10.19,
+   "sim": 1.0,
+   "sheikh": [
+    41.09,
+    45.63
+   ],
+   "kids": [
+    46.25,
+    50.79
+   ]
+  },
+  {
+   "ayah": 6,
+   "file": "001_006.mp3",
+   "start": 51.25,
+   "end": 59.32,
+   "duration": 8.07,
+   "sim": 0.333,
+   "sheikh": [
+    51.33,
+    54.7
+   ],
+   "kids": [
+    55.24,
+    58.62
+   ]
+  },
+  {
+   "ayah": 7,
+   "file": "001_007.mp3",
+   "start": 59.32,
+   "end": 83.67,
+   "duration": 24.35,
+   "sim": 0.556,
+   "sheikh": [
+    59.39,
+    71.17
+   ],
+   "kids": [
+    71.43,
+    83.22
+   ]
+  }
+ ]
+}

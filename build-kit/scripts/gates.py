@@ -56,6 +56,11 @@ def main():
         if abs(d - (ay["end"] - ay["start"])) > 0.05:
             fails.append("%s duration %.3f != %.3f" % (ay["file"], d, ay["end"] - ay["start"]))
     span = man["range_end"] - man["range_start"]
+    if man.get("bitrate") == "128k":
+        for ay in man["ayahs"]:
+            d = probe(os.path.join(a.build, ay["file"]))
+            if d < (ay["end"] - ay["start"]) - 0.06 or d > (ay["end"] - ay["start"]) + 0.06:
+                fails.append("%s 128k duration %.3f outside frame tolerance of %.3f" % (ay["file"], d, ay["end"] - ay["start"]))
     print("duration gate: %d files, sum %.3f vs range %.3f" % (len(man["ayahs"]), total, span))
     if abs(total - span) > 0.1:
         fails.append("sum %.3f != range %.3f" % (total, span))
