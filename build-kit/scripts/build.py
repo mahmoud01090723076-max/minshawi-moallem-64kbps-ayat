@@ -429,10 +429,35 @@ def main():
             continue
         lb = body[g["body_blocks"][-1]]
         nv = groups[i + 1]["verse"]
-        t = internal_cut(wav16, lb["start"], lb["end"], texts_n[nv - 1])
-        if t:
-            forced[i] = t
-            print("internal cut for verse %d at %.2f (block %.2f-%.2f)" % (g["verse"], t, lb["start"], lb["end"]))
+        cur = texts_n[g["verse"] - 1]
+        nxt = texts_n[nv - 1]
+        # the block must *end* on the current verse's last word and carry the
+        # next verse's opening; anything else is not a join, it is a mapping
+        # question and must be reported, never cut
+        bt = lb["tok"]
+        if len(bt) < 3 or not cur or not nxt:
+            continue
+        if bt[-1] != cur[-1]:
+            continue
+        if nxt[0] not in bt[:-1]:
+            continue
+        t = internal_cut(wav16, lb["start"], lb["end"], nxt)
+        if not t:
+            g["needs_map"] = True
+            print("NEEDS_MAP: verse %d block %.2f-%.2f joins verse %d but no safe split"
+                  % (g["verse"], lb["start"], lb["end"], nv))
+            continue
+        # verify the split against the transcripts of the two halves
+        left = [w for w, a, b in word_times(wav16, lb["start"], t) ]
+        right = [w for w, a, b in word_times(wav16, t, lb["end"])]
+        lt = [x for w in left for x in normalize(w)]
+        rt = [x for w in right for x in normalize(w)]
+        if not lt or not rt or sim(lt[-4:], cur[-4:]) < 0.5 or sim(rt[:4], nxt[:4]) < 0.5:
+            g["needs_map"] = True
+            print("NEEDS_MAP: verse %d split at %.2f did not verify" % (g["verse"], t))
+            continue
+        forced[i] = t
+        print("internal cut for verse %d at %.2f (block %.2f-%.2f) verified" % (g["verse"], t, lb["start"], lb["end"]))
 
     # boundaries: one cut after every group, in order
     seq_groups = []
@@ -445,8 +470,9 @@ def main():
     seq_groups += groups
     bounds = []
     for i in range(len(seq_groups) - 1):
-        if (i - (1 if (lead and args.surah not in (1, 9)) else 0)) in forced:
-            t = forced[i - (1 if (lead and args.surah not in (1, 9)) else 0)]
+        gi = i - (1 if (lead and args.surah not in (1, 9)) else 0)
+        if gi in forced:
+            t = forced[gi]
             lvl = float(db[min(len(db) - 1, int(t / 0.010))])
         else:
             t, lvl = boundary_between(db, seq_groups[i]["cut_from"] + 0.05, seq_groups[i + 1]["start"] + 0.05)
