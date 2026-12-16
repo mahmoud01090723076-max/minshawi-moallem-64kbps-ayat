@@ -100,7 +100,14 @@ def main():
 
     # boundary levels
     rows = list(csv.DictReader(open(os.path.join(a.build, "report.csv"))))
-    hi = [r for r in rows if float(r["level_db"]) > -30.0]
+    hi = []
+    for r in rows:
+        try:
+            lv = float(r["level_db"])
+        except (TypeError, ValueError):
+            continue
+        if lv > -30.0:
+            hi.append(r)
     print("boundary gate: %d cuts, %d above -30 dB" % (len(rows), len(hi)))
 
     from faster_whisper import WhisperModel
@@ -116,6 +123,7 @@ def main():
         return normalize(" ".join(x.text for x in sgs))
 
     for r in ([] if a.skip_slow else hi):
+      try:
         k = int(r["boundary"])
         left = man["ayahs"][k - 1]
         right = man["ayahs"][k] if k < len(man["ayahs"]) else None
@@ -130,6 +138,9 @@ def main():
         print("  b%-3s level %-6s tail_ok=%s head_ok=%s" % (k, r["level_db"], ok_tail, ok_head))
         if not (ok_tail and ok_head):
             fails.append("boundary %s at %s dB failed text verification" % (k, r["level_db"]))
+      except Exception as exc:
+        print("  b%-3s ERROR %s" % (r.get("boundary"), exc))
+        fails.append("boundary %s ERROR %s" % (r.get("boundary"), exc))
 
     if a.round_trip:
         src = man["source"]

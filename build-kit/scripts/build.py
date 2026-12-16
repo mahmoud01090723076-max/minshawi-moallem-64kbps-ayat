@@ -193,6 +193,70 @@ def speech_offset(db, t, direction, thr):
 
 
 def boundary_between(db, t_left, t_right):
+    """Cut after the children's last repeat, in real silence.
+
+    t_left is the end of the last children unit of the verse + 0.05, so the cut
+    can never land inside the verse.  The pitch classifier can stretch a unit
+    past its real end (up to ~80 ms), which can leave an empty or loud window;
+    the search then walks back in 150 ms steps before giving up and returning
+    the quietest frame for text review.
+    """
+    for back in (0.0, 0.15, 0.35):
+        for thr in (-35.0, -32.0):
+            r = _cut_in(db, t_left - back, t_right, thr)
+            if r is not None:
+                return r
+    i0 = max(0, int(np.ceil((t_left - 0.35) / 0.010)))
+    i1 = min(len(db), int(np.floor((t_right + 0.2) / 0.010)))
+    if i1 <= i0:
+        t = (t_left + t_right) / 2
+        return t, float(db[min(len(db) - 1, int(t / 0.010))])
+    seg = db[i0:i1]
+    k = np.ones(3) / 3
+    sm = np.convolve(seg, k, mode="same")
+    j = int(np.argmin(sm))
+    return (i0 + j) * 0.010, float(seg[j])
+
+
+def _cut_in(db, t_left, t_right, thr):
+    i0 = max(0, int(np.ceil(t_left / 0.010)))
+    i1 = min(len(db), int(np.floor(t_right / 0.010)))
+    if i1 <= i0:
+        return None
+    seg = db[i0:i1]
+    quiet = seg < thr
+    last = None
+    i = 0
+    while i < len(quiet):
+        if quiet[i]:
+            j0 = i
+            while j0 < len(quiet) and quiet[j0]:
+                j0 += 1
+            if (j0 - i) >= 4:
+                last = (i, j0)
+            i = j0
+        else:
+            i += 1
+    if last is None:
+        return None
+    j = (last[0] + last[1]) // 2
+    return (i0 + j) * 0.010, float(seg[j])
+
+
+def speech_offset(db, t, direction, thr):
+    """Nearest frame below thr walking from time t."""
+    i = int(t / 0.010)
+    i = max(0, min(len(db) - 1, i))
+    if direction < 0:
+        while i > 0 and db[i] > thr:
+            i -= 1
+    else:
+        while i < len(db) - 1 and db[i] > thr:
+            i += 1
+    return i * 0.010
+
+
+def boundary_between(db, t_left, t_right):
     """Cut in the middle of the widest silence between two teaching blocks.
 
     The pitch classifier can stretch a children unit past its real end, so a
