@@ -1033,5 +1033,33 @@
    "format": "VBR MP3",
    "url": "https://archive.org/download/alminshawi--teacher-repeat-kids-high-quality-128kb/114-.mp3"
   }
- ]
+ ],
+ "audit": {
+  "checked_at": "2026-12-16",
+  "duplicate_md5": [
+   [
+    85,
+    86
+   ]
+  ],
+  "duplicate_md5_hash": "1462386b0405c626fcf3396d8fc293a8",
+  "missing_surahs": [
+   86
+  ],
+  "note": "085-.mp3 و086-.mp3 متطابقين بالبايت (نفس md5 ونفس الحجم 5,266,830) — صوت سورة الطارق مش موجود في العنصر الرئيسي. باقي ١١٣ ملف كل واحد md5 مختلف، ومفيش ملفات بحجم مكرر ولا bitrate شاذ."
+ },
+ "substitutes": {
+  "86": {
+   "identifier": "086VideoMushafTeacherQuranByAlminshawiByRepeatKidsSoratNumber",
+   "name": "086-video  mushaf  teacher quran by alminshawi by repeat kids sorat__number_.mp4",
+   "format": "h.264",
+   "audio": "AAC ~129.7 kbps stereo 44100 Hz",
+   "size": 20173177,
+   "length": 193.19,
+   "md5": "432971db4cfd0e00bf57b1e81b380114",
+   "url": "https://archive.org/download/086VideoMushafTeacherQuranByAlminshawiByRepeatKidsSoratNumber/086-video%20%20mushaf%20%20teacher%20quran%20by%20alminshawi%20by%20repeat%20kids%20sorat__number_.mp4",
+   "why": "نفس التسجيل (اتأكد بمقارنة 087 فيديو مع 087 mp3: نفس التسجيل بإزاحة ١٫١ ث)",
+   "extract": "ffmpeg -i <mp4> -vn -ac 2 -ar 44100 -c:a pcm_s16le 086.wav ثم قص على 128k من الـwav"
+  }
+ }
 }
