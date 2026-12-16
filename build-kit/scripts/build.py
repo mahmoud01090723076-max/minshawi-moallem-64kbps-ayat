@@ -347,7 +347,13 @@ def main():
 
     db = frame_db(wav16)
     thr = float(np.percentile(db, 60)) - 15.0
-    duration = len(db) * 0.010
+    # the master's own duration, not the 16 kHz decode length: the resampler
+    # pads the last frame, and a padded range_end makes the last 128k file
+    # (a stream copy) fall short of its duration gate
+    duration = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                     "-of", "csv=p=0", args.audio],
+                                    capture_output=True, text=True).stdout.strip())
+    duration = min(duration, len(db) * 0.010)
 
     # verse groups -> [start_time, end_time]
     groups = []
