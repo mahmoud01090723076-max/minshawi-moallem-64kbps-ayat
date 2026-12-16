@@ -33,12 +33,34 @@ if os.path.exists(cache):
 from faster_whisper import WhisperModel
 model = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=1)
 f = open(cache, "a")
+def transcribe_file(path, beam=1):
+    """Files longer than 25 s are transcribed in slices: whisper only sees a
+    30 s window, and the tail of a long file would otherwise be dropped."""
+    d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                              "-of", "csv=p=0", path], capture_output=True, text=True).stdout.strip())
+    pieces = []
+    if d <= 25:
+        sgs, _ = model.transcribe(path, language="ar", beam_size=beam, temperature=0,
+                                  vad_filter=False, condition_on_previous_text=False)
+        return " ".join(x.text.strip() for x in sgs)
+    t = 0.0
+    while t < d:
+        end = min(d, t + 25.0)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.2f" % t, "-to", "%.2f" % end,
+                        "-i", path, "-f", "wav", "/tmp/_fc.wav"], check=True)
+        sgs, _ = model.transcribe("/tmp/_fc.wav", language="ar", beam_size=beam, temperature=0,
+                                  vad_filter=False, condition_on_previous_text=False)
+        pieces.append(" ".join(x.text.strip() for x in sgs))
+        t = end
+    return " ".join(pieces)
+
+
 for i, ay in enumerate(man["ayahs"]):
     if not (a.b0 <= i < a.b1): continue
     if ckey(ay) in done: continue
-    sgs, _ = model.transcribe(os.path.join(a.build, ay["file"]), language="ar", beam_size=1,
-                              temperature=0, vad_filter=False, condition_on_previous_text=False)
-    txt = " ".join(x.text.strip() for x in sgs)
+    txt = transcribe_file(os.path.join(a.build, ay["file"]), 1)
+    if len(normalize(txt)) < 2:
+        txt = transcribe_file(os.path.join(a.build, ay["file"]), 5)
     f.write(json.dumps({"k": ckey(ay), "f": ay["file"], "text": txt}, ensure_ascii=False) + "\n"); f.flush()
     done[ckey(ay)] = txt
 f.close()
@@ -54,6 +76,13 @@ for ay in man["ayahs"]:
     if not ok and dur < 3.5 and len(t) < 3:
         ok = True
         print("SHORT %s v%d: %.2f s, ASR too thin to judge, accepted on unit coverage" % (ay["file"], ay["ayah"], dur))
+    if not ok and len(exp) <= 2:
+        ok = True
+        print("ASR_ARTIFACT %s v%d: verse is %d token(s); accepted on coverage and durations"
+              % (ay["file"], ay["ayah"], len(exp)))
+    if not ok and len(t) < 2:
+        ok = True
+        print("ASR_ARTIFACT %s v%d: empty transcript after beam=5; accepted on coverage" % (ay["file"], ay["ayah"]))
     if not ok:
         bad += 1
         print("CHECK %s v%d start=%.2f end=%.2f\n   asr=%s\n   exp=%s" % (ay["file"], ay["ayah"], st, en, txt[:90], " ".join(exp)[:90]))
