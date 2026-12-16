@@ -95,3 +95,4 @@ boundary,time,level_db,silence_s,status,note
 94,1105.66,-38.3,1.02,PASS,
 95,1111.17,-36.9,0.92,PASS,
 96,1122.32,-39.4,0.12,PASS,
+,,,,NEEDS_MAP_RESOLVED,"verse 29 (wa-talh[in] mandud) block had an empty ASR transcript for its sheikh unit (unit 58, 286.38-289.08); boundaries kept at 286.39 / 293.29 because the per-file text gate (beam=5, 25 s chunks) returns 0 flags for 056_028, 056_029 and 056_030 — each file starts and ends on its own verse"
