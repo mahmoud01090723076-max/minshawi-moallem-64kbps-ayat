@@ -220,8 +220,23 @@ def boundary_between(db, t_left, t_right, thr=-35.0):
             i = j
         else:
             i += 1
-    if best[0] >= 4:            # at least 40 ms of real silence
-        j = (best[1] + best[2]) // 2
+    # take the LAST qualifying silence, not the widest: the cut must fall after
+    # everything that belongs to the current verse, so a wider pause inside the
+    # verse (between the sheikh and the children) must never win
+    last = None
+    i = 0
+    while i < len(quiet):
+        if quiet[i]:
+            j0 = i
+            while j0 < len(quiet) and quiet[j0]:
+                j0 += 1
+            if (j0 - i) >= 4:
+                last = (i, j0)
+            i = j0
+        else:
+            i += 1
+    if last is not None:
+        j = (last[0] + last[1]) // 2
     else:
         k = np.ones(3) / 3
         sm = np.convolve(seg, k, mode="same")
@@ -315,7 +330,7 @@ def main():
     seq_groups += groups
     bounds = []
     for i in range(len(seq_groups) - 1):
-        t, lvl = boundary_between(db, seq_groups[i]["end"] - 1.2, seq_groups[i + 1]["start"] + 0.7)
+        t, lvl = boundary_between(db, seq_groups[i]["end"] - 1.2, seq_groups[i + 1]["start"] + 0.05)
         bounds.append((t, lvl))
     last_end = min(duration, seq_groups[-1]["end"] + 0.45)
 
