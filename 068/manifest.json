@@ -11,7 +11,7 @@
  "units": 120,
  "blocks": 60,
  "range_start": 0.0,
- "range_end": 758.41,
+ "range_end": 759.623,
  "ayahs": [
   {
    "ayah": 0,
@@ -841,8 +841,8 @@
    "ayah": 52,
    "file": "068_052.mp3",
    "start": 746.75,
-   "end": 758.41,
-   "duration": 11.66,
+   "end": 759.623,
+   "duration": 12.865,
    "sim": 0.8,
    "sheikh": [
     747.37,
