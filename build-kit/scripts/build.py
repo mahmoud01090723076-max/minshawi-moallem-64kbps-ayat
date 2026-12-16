@@ -332,10 +332,11 @@ def main():
                            adult_start=bs[0]["start"], adult_end=units[bs[0]["adult"][-1]][1],
                            kids_start=units[bs[-1]["kids"][0]][0] if bs[-1]["kids"] else None,
                            kids_end=units[bs[-1]["kids"][-1]][1] if bs[-1]["kids"] else None,
-                           blocks=[i + start_block for i in a["blocks"]]))
+                           blocks=[i + start_block for i in a["blocks"]],
+                           body_blocks=list(a["blocks"])))
 
     for g in groups:
-        ke = [units[body[b]["kids"][-1]][1] for b in range(len(body)) if body[b]["kids"] and b in g["blocks"]]
+        ke = [units[body[b]["kids"][-1]][1] for b in g["body_blocks"] if body[b]["kids"]]
         g["cut_from"] = max(ke) if ke else g["end"]
     # boundaries: one cut after every group, in order
     seq_groups = []
