@@ -53,6 +53,31 @@ def frame_db(path, sr=16000):
     return 20 * np.log10(np.sqrt((fr ** 2).mean(axis=1)) + 1e-12)
 
 
+def segment_file(wav16, duration, chunk_s=600.0, overlap=2.0):
+    """Segment long files in chunks so the whole wav never sits in RAM."""
+    if duration <= 900:
+        return seg.segment(wav16)
+    units = []
+    adult, kid = [], []
+    t = 0.0
+    while t < duration - 1.0:
+        end = min(duration, t + chunk_s + overlap)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.2f" % t, "-to", "%.2f" % end,
+                        "-i", wav16, "-f", "wav", "/tmp/_chunk.wav"], check=True)
+        r = seg.segment("/tmp/_chunk.wav")
+        adult.append(r["adult_hz"]); kid.append(r["kid_hz"])
+        for s_, e_, c in r["units"]:
+            s2, e2 = s_ + t, e_ + t
+            if units and units[-1][2] == c and s2 - units[-1][1] < 0.5:
+                units[-1][1] = e2
+            else:
+                units.append([s2, e2, c])
+        t += chunk_s
+    return dict(duration=duration, adult_hz=round(float(np.median(adult)), 1),
+                kid_hz=round(float(np.median(kid)), 1),
+                units=[[round(s_, 2), round(e_, 2), c] for s_, e_, c in units])
+
+
 def transcribe_units(wav16, units, cache, model_name="small"):
     """ASR every unit once; cache by index so re-runs are free."""
     done = {}
@@ -200,7 +225,9 @@ def main():
     if os.path.exists(units_path):
         segres = json.load(open(units_path))
     else:
-        segres = seg.segment(wav16)
+        import wave as _w
+        _wf = _w.open(wav16); _dur = _wf.getnframes() / _wf.getframerate(); _wf.close()
+        segres = segment_file(wav16, _dur)
         json.dump(segres, open(units_path, "w"), ensure_ascii=False)
     units = [tuple(u) for u in segres["units"]]
     print("adult %.0f kids %.0f units %d" % (segres["adult_hz"], segres["kid_hz"], len(units)))
@@ -253,7 +280,7 @@ def main():
 
     # boundaries: one cut after every group, in order
     seq_groups = []
-    if lead:
+    if lead and args.surah not in (1, 9):
         seq_groups.append(dict(verse=0, start=blocks[0]["start"], end=blocks[len(lead)-1]["end"],
                                sim=None, adult_start=blocks[0]["start"], adult_end=None,
                                kids_start=None, kids_end=None))
