@@ -108,3 +108,4 @@ boundary,time,level_db,silence_s,status,note
 107,4735.17,-53.8,1.11,PASS,
 108,4795.06,-54.2,1.11,PASS,
 109,4854.2,-51.2,0.69,PASS,
+,,,,TAIL_NOISE,"range_end 4878.210 vs master 4880.726 (2.516 s). word-timestamped tail: last kids unit ends 4877.76, last word of ayah 110 ends 4874.99, both inside the file; the residual 2.5 s is post-speech room tail (max -31 dB). no word truncated, no re-cut needed"
