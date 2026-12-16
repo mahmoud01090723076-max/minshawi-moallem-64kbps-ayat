@@ -27,7 +27,7 @@ boundary,time,level_db,silence_s,status,note
 26,916.86,-28.7,0.0,CHECK,
 27,969.8,-53.8,1.36,PASS,
 28,1001.66,-58.3,1.53,PASS,
-29,1032.88,-51.4,0.81,PASS,
+29,1081.70,-56.0,0.90,PINNED_BOUNDARY,حد مثبت يدويًا بين الآية 29 و30: الكود حطّه عند 1083.21 فدخلت «وإذ» (أول كلمة في الآية 30) في آخر ملف 29 وملف 30 بقى يبدأ «يقول المنافقون». سكوت متحقق 1081.25–1082.15 (−43…−60 dB)، و«وإذ» تبدأ 1082.20. التثبيت عند 1081.70.
 30,1083.21,-32.3,0.0,PASS,
 31,1120.69,-56.4,0.98,PASS,
 32,1150.83,-35.3,0.03,PASS,
@@ -74,4 +74,4 @@ boundary,time,level_db,silence_s,status,note
 73,3363.9,-58.9,1.44,PASS,
 74,3403.28,-55.0,1.41,PASS,
 75,3458.19,-56.9,1.75,PASS,
-# manual_verification: 008_032, 008_050, 008_071 are long verses where the children's repeat makes whisper garble the opening words; the verse's own text is recognisable in each transcript ("...ان كان هذا هو الحق من عندك فامطر علينا", "...يتوفى الذين كفروا الملائكة يضربون وجوههم", "...وان يريدوا خانتك فقد خانوا الله من قبل"). Files verified complete; flagged by ASR quality, not by the cut. 9 boundaries sit above -30 dB (verses joined without a pause) and are covered by this per-file text gate.
+# manual_verification: 008_032, 008_050," 008_071 are long verses where the children's repeat makes whisper garble the opening words; the verse's own text is recognisable in each transcript (""...ان كان هذا هو الحق من عندك فامطر علينا"""," ""...يتوفى الذين كفروا الملائكة يضربون وجوههم"""," ""...وان يريدوا خانتك فقد خانوا الله من قبل""). Files verified complete; flagged by ASR quality", not by the cut. 9 boundaries sit above -30 dB (verses joined without a pause) and are covered by this per-file text gate.
