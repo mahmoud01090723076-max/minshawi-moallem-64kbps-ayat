@@ -1,0 +1,816 @@
+{
+ "surah": 52,
+ "ayah_count": 49,
+ "files_expected": 49,
+ "bitrate": "64k",
+ "channels": 1,
+ "sample_rate": 44100,
+ "source": "/downloads/src/052.mp3",
+ "teacher_repeat": true,
+ "pitch_adult_hz": 230.2,
+ "pitch_kids_hz": 451.4,
+ "units": 118,
+ "blocks": 59,
+ "range_start": 0.0,
+ "range_end": 669.51,
+ "exceptions": [
+  {
+   "kind": "merged_ayahs",
+   "file": "052_001.mp3",
+   "ayahs": [
+    1,
+    2
+   ],
+   "reason": "source teaches ayahs 1+2 as a single unit (sheikh in one breath, children repeat both together); splitting would cut the children's repetition"
+  },
+  {
+   "kind": "borrowed_basmala",
+   "file": "052_000.mp3",
+   "borrowed_from": "051",
+   "seconds": 7.1,
+   "reason": "052 master carries no basmala at all; borrowed from surah 051 of the same recording"
+  }
+ ],
+ "ayahs": [
+  {
+   "ayah": 0,
+   "file": "052_000.mp3",
+   "start": 0.0,
+   "end": 7.1,
+   "content": "basmala",
+   "borrowed_from": "051",
+   "note": "basmala borrowed from surah 051 of the same recording (052 master has none)",
+   "duration": 7.1
+  },
+  {
+   "ayah": 1,
+   "file": "052_001.mp3",
+   "start": 0.0,
+   "end": 8.9,
+   "sheikh": [
+    0.13,
+    5.62
+   ],
+   "kids": [
+    6.46,
+    8.7
+   ],
+   "content": "ayahs 1+2",
+   "note": "ayahs 1 and 2 are taught as one unit in the source: the sheikh recites both in one breath and the children repeat both together; no silence separates them inside the repetition",
+   "sim": 0.0,
+   "duration": 8.9
+  },
+  {
+   "ayah": 3,
+   "file": "052_003.mp3",
+   "start": 8.9,
+   "end": 16.16,
+   "sheikh": [
+    9.03,
+    12.32
+   ],
+   "kids": [
+    12.72,
+    15.91
+   ],
+   "sim": 0.0,
+   "duration": 7.26
+  },
+  {
+   "ayah": 4,
+   "file": "052_004.mp3",
+   "start": 16.16,
+   "end": 20.94,
+   "sheikh": [
+    16.3,
+    18.35
+   ],
+   "kids": [
+    18.7,
+    20.74
+   ],
+   "sim": 0.5,
+   "duration": 4.78
+  },
+  {
+   "ayah": 5,
+   "file": "052_005.mp3",
+   "start": 20.94,
+   "end": 25.95,
+   "sheikh": [
+    21.08,
+    23.29
+   ],
+   "kids": [
+    23.57,
+    25.8
+   ],
+   "sim": 1.0,
+   "duration": 5.01
+  },
+  {
+   "ayah": 6,
+   "file": "052_006.mp3",
+   "start": 25.95,
+   "end": 30.93,
+   "sheikh": [
+    26.03,
+    28.23
+   ],
+   "kids": [
+    28.57,
+    30.76
+   ],
+   "sim": 1.0,
+   "duration": 4.98
+  },
+  {
+   "ayah": 7,
+   "file": "052_007.mp3",
+   "start": 30.93,
+   "end": 39.05,
+   "sheikh": [
+    31.04,
+    36.24
+   ],
+   "kids": [
+    36.24,
+    38.84
+   ],
+   "sim": 0.667,
+   "duration": 8.12
+  },
+  {
+   "ayah": 8,
+   "file": "052_008.mp3",
+   "start": 39.05,
+   "end": 45.23,
+   "sheikh": [
+    39.21,
+    41.89
+   ],
+   "kids": [
+    42.3,
+    44.95
+   ],
+   "sim": 1.0,
+   "duration": 6.18
+  },
+  {
+   "ayah": 9,
+   "file": "052_009.mp3",
+   "start": 45.23,
+   "end": 54.59,
+   "sheikh": [
+    45.42,
+    49.65
+   ],
+   "kids": [
+    50.17,
+    54.39
+   ],
+   "sim": 1.0,
+   "duration": 9.36
+  },
+  {
+   "ayah": 10,
+   "file": "052_010.mp3",
+   "start": 54.59,
+   "end": 60.84,
+   "sheikh": [
+    54.76,
+    57.42
+   ],
+   "kids": [
+    57.94,
+    60.63
+   ],
+   "sim": 1.0,
+   "duration": 6.25
+  },
+  {
+   "ayah": 11,
+   "file": "052_011.mp3",
+   "start": 60.84,
+   "end": 69.93,
+   "sheikh": [
+    60.98,
+    67.12
+   ],
+   "kids": [
+    67.12,
+    69.65
+   ],
+   "sim": 0.222,
+   "duration": 9.09
+  },
+  {
+   "ayah": 12,
+   "file": "052_012.mp3",
+   "start": 69.93,
+   "end": 79.36,
+   "sheikh": [
+    70.14,
+    74.41
+   ],
+   "kids": [
+    74.85,
+    79.11
+   ],
+   "sim": 1.0,
+   "duration": 9.43
+  },
+  {
+   "ayah": 13,
+   "file": "052_013.mp3",
+   "start": 79.36,
+   "end": 90.54,
+   "sheikh": [
+    79.54,
+    84.78
+   ],
+   "kids": [
+    85.12,
+    90.22
+   ],
+   "sim": 0.667,
+   "duration": 11.18
+  },
+  {
+   "ayah": 14,
+   "file": "052_014.mp3",
+   "start": 90.54,
+   "end": 104.28,
+   "sheikh": [
+    90.74,
+    97.25
+   ],
+   "kids": [
+    97.55,
+    104.0
+   ],
+   "sim": 0.833,
+   "duration": 13.74
+  },
+  {
+   "ayah": 15,
+   "file": "052_015.mp3",
+   "start": 104.28,
+   "end": 118.04,
+   "sheikh": [
+    104.49,
+    110.72
+   ],
+   "kids": [
+    111.14,
+    117.91
+   ],
+   "sim": 0.833,
+   "duration": 13.76
+  },
+  {
+   "ayah": 16,
+   "file": "052_016.mp3",
+   "start": 118.04,
+   "end": 145.45,
+   "sheikh": [
+    118.11,
+    129.31
+   ],
+   "kids": [
+    139.98,
+    145.22
+   ],
+   "sim": 0.69,
+   "duration": 27.41
+  },
+  {
+   "ayah": 17,
+   "file": "052_017.mp3",
+   "start": 145.45,
+   "end": 158.09,
+   "sheikh": [
+    145.63,
+    154.57
+   ],
+   "kids": [
+    154.57,
+    157.86
+   ],
+   "sim": 0.8,
+   "duration": 12.64
+  },
+  {
+   "ayah": 18,
+   "file": "052_018.mp3",
+   "start": 158.09,
+   "end": 177.41,
+   "sheikh": [
+    158.23,
+    167.97
+   ],
+   "kids": [
+    167.97,
+    177.13
+   ],
+   "sim": 0.625,
+   "duration": 19.32
+  },
+  {
+   "ayah": 19,
+   "file": "052_019.mp3",
+   "start": 177.41,
+   "end": 192.85,
+   "sheikh": [
+    177.62,
+    186.41
+   ],
+   "kids": [
+    186.41,
+    192.1
+   ],
+   "sim": 0.571,
+   "duration": 15.44
+  },
+  {
+   "ayah": 20,
+   "file": "052_020.mp3",
+   "start": 192.85,
+   "end": 210.21,
+   "sheikh": [
+    192.94,
+    196.71
+   ],
+   "kids": [
+    206.11,
+    209.94
+   ],
+   "sim": 0.286,
+   "duration": 17.36
+  },
+  {
+   "ayah": 21,
+   "file": "052_021.mp3",
+   "start": 210.21,
+   "end": 253.79,
+   "sheikh": [
+    210.43,
+    227.89
+   ],
+   "kids": [
+    250.06,
+    253.48
+   ],
+   "sim": 0.684,
+   "duration": 43.58
+  },
+  {
+   "ayah": 22,
+   "file": "052_022.mp3",
+   "start": 253.79,
+   "end": 269.43,
+   "sheikh": [
+    253.97,
+    261.4
+   ],
+   "kids": [
+    261.76,
+    269.2
+   ],
+   "sim": 0.364,
+   "duration": 15.64
+  },
+  {
+   "ayah": 23,
+   "file": "052_023.mp3",
+   "start": 269.43,
+   "end": 284.57,
+   "sheikh": [
+    269.61,
+    276.86
+   ],
+   "kids": [
+    277.13,
+    284.37
+   ],
+   "sim": 0.667,
+   "duration": 15.14
+  },
+  {
+   "ayah": 24,
+   "file": "052_024.mp3",
+   "start": 284.57,
+   "end": 300.03,
+   "sheikh": [
+    284.72,
+    292.05
+   ],
+   "kids": [
+    292.47,
+    299.8
+   ],
+   "sim": 0.857,
+   "duration": 15.46
+  },
+  {
+   "ayah": 25,
+   "file": "052_025.mp3",
+   "start": 300.03,
+   "end": 313.31,
+   "sheikh": [
+    300.21,
+    306.46
+   ],
+   "kids": [
+    306.81,
+    313.04
+   ],
+   "sim": 0.6,
+   "duration": 13.28
+  },
+  {
+   "ayah": 26,
+   "file": "052_026.mp3",
+   "start": 313.31,
+   "end": 331.07,
+   "sheikh": [
+    313.41,
+    324.21
+   ],
+   "kids": [
+    324.21,
+    330.74
+   ],
+   "sim": 0.571,
+   "duration": 17.76
+  },
+  {
+   "ayah": 27,
+   "file": "052_027.mp3",
+   "start": 331.07,
+   "end": 343.42,
+   "sheikh": [
+    331.34,
+    337.61
+   ],
+   "kids": [
+    337.61,
+    343.15
+   ],
+   "sim": 0.833,
+   "duration": 12.35
+  },
+  {
+   "ayah": 28,
+   "file": "052_028.mp3",
+   "start": 343.42,
+   "end": 361.87,
+   "sheikh": [
+    343.64,
+    348.2
+   ],
+   "kids": [
+    357.42,
+    361.71
+   ],
+   "sim": 0.706,
+   "duration": 18.45
+  },
+  {
+   "ayah": 29,
+   "file": "052_029.mp3",
+   "start": 361.87,
+   "end": 379.29,
+   "sheikh": [
+    361.92,
+    374.28
+   ],
+   "kids": [
+    374.28,
+    379.09
+   ],
+   "sim": 0.875,
+   "duration": 17.42
+  },
+  {
+   "ayah": 30,
+   "file": "052_030.mp3",
+   "start": 379.29,
+   "end": 392.47,
+   "sheikh": [
+    379.43,
+    387.37
+   ],
+   "kids": [
+    387.37,
+    392.3
+   ],
+   "sim": 0.75,
+   "duration": 13.18
+  },
+  {
+   "ayah": 31,
+   "file": "052_031.mp3",
+   "start": 392.47,
+   "end": 405.44,
+   "sheikh": [
+    392.57,
+    398.68
+   ],
+   "kids": [
+    399.12,
+    405.17
+   ],
+   "sim": 0.5,
+   "duration": 12.97
+  },
+  {
+   "ayah": 32,
+   "file": "052_032.mp3",
+   "start": 405.44,
+   "end": 422.01,
+   "sheikh": [
+    405.63,
+    410.1
+   ],
+   "kids": [
+    418.76,
+    421.78
+   ],
+   "sim": 0.75,
+   "duration": 16.57
+  },
+  {
+   "ayah": 33,
+   "file": "052_033.mp3",
+   "start": 422.01,
+   "end": 432.32,
+   "sheikh": [
+    422.16,
+    424.93
+   ],
+   "kids": [
+    430.43,
+    432.13
+   ],
+   "sim": 1.0,
+   "duration": 10.31
+  },
+  {
+   "ayah": 34,
+   "file": "052_034.mp3",
+   "start": 432.32,
+   "end": 447.77,
+   "sheikh": [
+    432.46,
+    439.8
+   ],
+   "kids": [
+    440.18,
+    447.52
+   ],
+   "sim": 0.833,
+   "duration": 15.45
+  },
+  {
+   "ayah": 35,
+   "file": "052_035.mp3",
+   "start": 447.77,
+   "end": 458.49,
+   "sheikh": [
+    447.98,
+    452.97
+   ],
+   "kids": [
+    453.33,
+    458.31
+   ],
+   "sim": 0.875,
+   "duration": 10.72
+  },
+  {
+   "ayah": 36,
+   "file": "052_036.mp3",
+   "start": 458.49,
+   "end": 469.93,
+   "sheikh": [
+    458.6,
+    461.76
+   ],
+   "kids": [
+    467.97,
+    469.75
+   ],
+   "sim": 0.571,
+   "duration": 11.44
+  },
+  {
+   "ayah": 37,
+   "file": "052_037.mp3",
+   "start": 469.93,
+   "end": 485.27,
+   "sheikh": [
+    470.05,
+    482.16
+   ],
+   "kids": [
+    482.29,
+    485.08
+   ],
+   "sim": 0.714,
+   "duration": 15.34
+  },
+  {
+   "ayah": 38,
+   "file": "052_038.mp3",
+   "start": 485.27,
+   "end": 506.49,
+   "sheikh": [
+    485.39,
+    489.67
+   ],
+   "kids": [
+    500.76,
+    506.29
+   ],
+   "sim": 0.778,
+   "duration": 21.22
+  },
+  {
+   "ayah": 39,
+   "file": "052_039.mp3",
+   "start": 506.49,
+   "end": 513.88,
+   "sheikh": [
+    506.62,
+    509.91
+   ],
+   "kids": [
+    510.33,
+    513.6
+   ],
+   "sim": 0.8,
+   "duration": 7.39
+  },
+  {
+   "ayah": 40,
+   "file": "052_040.mp3",
+   "start": 513.88,
+   "end": 528.91,
+   "sheikh": [
+    514.08,
+    521.12
+   ],
+   "kids": [
+    521.65,
+    528.69
+   ],
+   "sim": 0.714,
+   "duration": 15.03
+  },
+  {
+   "ayah": 41,
+   "file": "052_041.mp3",
+   "start": 528.91,
+   "end": 538.38,
+   "sheikh": [
+    529.05,
+    535.34
+   ],
+   "kids": [
+    535.34,
+    538.16
+   ],
+   "sim": 0.667,
+   "duration": 9.47
+  },
+  {
+   "ayah": 42,
+   "file": "052_042.mp3",
+   "start": 538.38,
+   "end": 551.88,
+   "sheikh": [
+    538.52,
+    540.95
+   ],
+   "kids": [
+    548.12,
+    551.6
+   ],
+   "sim": 0.769,
+   "duration": 13.5
+  },
+  {
+   "ayah": 43,
+   "file": "052_043.mp3",
+   "start": 551.88,
+   "end": 567.91,
+   "sheikh": [
+    551.99,
+    555.24
+   ],
+   "kids": [
+    563.76,
+    567.69
+   ],
+   "sim": 0.632,
+   "duration": 16.03
+  },
+  {
+   "ayah": 44,
+   "file": "052_044.mp3",
+   "start": 567.91,
+   "end": 589.71,
+   "sheikh": [
+    568.07,
+    580.43
+   ],
+   "kids": [
+    580.43,
+    589.42
+   ],
+   "sim": 0.7,
+   "duration": 21.8
+  },
+  {
+   "ayah": 45,
+   "file": "052_045.mp3",
+   "start": 589.71,
+   "end": 602.88,
+   "sheikh": [
+    589.93,
+    596.09
+   ],
+   "kids": [
+    596.44,
+    602.57
+   ],
+   "sim": 0.714,
+   "duration": 13.17
+  },
+  {
+   "ayah": 46,
+   "file": "052_046.mp3",
+   "start": 602.88,
+   "end": 617.93,
+   "sheikh": [
+    603.12,
+    610.18
+   ],
+   "kids": [
+    610.67,
+    617.67
+   ],
+   "sim": 0.588,
+   "duration": 15.05
+  },
+  {
+   "ayah": 47,
+   "file": "052_047.mp3",
+   "start": 617.93,
+   "end": 638.68,
+   "sheikh": [
+    618.13,
+    631.4
+   ],
+   "kids": [
+    631.4,
+    638.24
+   ],
+   "sim": 1.0,
+   "duration": 20.75
+  },
+  {
+   "ayah": 48,
+   "file": "052_048.mp3",
+   "start": 638.68,
+   "end": 658.24,
+   "sheikh": [
+    638.92,
+    643.87
+   ],
+   "kids": [
+    654.13,
+    657.97
+   ],
+   "sim": 0.8,
+   "duration": 19.56
+  },
+  {
+   "ayah": 49,
+   "file": "052_049.mp3",
+   "start": 658.24,
+   "end": 669.51,
+   "sheikh": [
+    658.43,
+    664.34
+   ],
+   "kids": [
+    664.34,
+    669.05
+   ],
+   "sim": 0.4,
+   "duration": 11.27
+  }
+ ]
+}
