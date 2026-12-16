@@ -11,7 +11,7 @@
  "units": 66,
  "blocks": 33,
  "range_start": 0.0,
- "range_end": 504.25,
+ "range_end": 504.73,
  "ayahs": [
   {
    "ayah": 0,
@@ -60,7 +60,6 @@
    "end": 38.46,
    "duration": 12.67,
    "sim": 0.8,
-   "needs_map": true,
    "sheikh": [
     25.97,
     31.85
@@ -330,8 +329,8 @@
    "ayah": 20,
    "file": "073_020.mp3",
    "start": 324.43,
-   "end": 504.25,
-   "duration": 179.82,
+   "end": 504.73,
+   "duration": 180.3,
    "sim": 0.632,
    "sheikh": [
     324.68,
