@@ -88,7 +88,8 @@ def main():
         if not units:
             break
         cov = set()
-        for s_, e_, c_ in units:
+        for u_ in units:
+            s_, e_, c_ = u_[0], u_[1], u_[2]
             if min(e_, ay["end"]) - max(s_, ay["start"]) > 0.15:
                 cov.add(c_)
         if cov != {1, 2}:

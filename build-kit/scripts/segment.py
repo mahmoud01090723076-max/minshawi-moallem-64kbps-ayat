@@ -84,7 +84,7 @@ def medfilt(c, k):
     return out
 
 
-def build_units(cls, hs):
+def build_units(cls, hs, f0=None):
     runs = []
     i = 0
     while i < len(cls):
@@ -121,6 +121,12 @@ def build_units(cls, hs):
             out[-1][1] = e
         else:
             out.append([s, e, c])
+    if f0 is not None:
+        for u in out:
+            i0, i1 = int(u[0] / hs), max(int(u[0] / hs) + 1, int(u[1] / hs))
+            sel = f0[i0:i1]
+            sel = sel[(sel > 110) & (sel < 520)]
+            u.append(round(float(np.median(sel)), 1) if len(sel) else 0.0)
     return out
 
 
@@ -139,9 +145,10 @@ def segment(path):
     cls[voiced & (f0 < mid)] = 1
     cls[voiced & (f0 >= mid)] = 2
     cls = medfilt(cls, 21)
-    units = build_units(cls, hs)
+    units = build_units(cls, hs, f0)
     return dict(duration=len(x) / sr, adult_hz=round(adult, 1), kid_hz=round(kid, 1),
-                units=[[round(s, 2), round(e, 2), c] for s, e, c in units])
+                units=[[round(u[0], 2), round(u[1], 2), int(u[2])] + ([u[3]] if len(u) > 3 else [])
+                       for u in units])
 
 
 if __name__ == "__main__":

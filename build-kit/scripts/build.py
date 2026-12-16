@@ -66,16 +66,19 @@ def segment_file(wav16, duration, chunk_s=600.0, overlap=2.0):
                         "-i", wav16, "-f", "wav", "/tmp/_chunk.wav"], check=True)
         r = seg.segment("/tmp/_chunk.wav")
         adult.append(r["adult_hz"]); kid.append(r["kid_hz"])
-        for s_, e_, c in r["units"]:
+        for u_ in r["units"]:
+            s_, e_, c = u_[0], u_[1], u_[2]
+            f_ = u_[3] if len(u_) > 3 else 0.0
             s2, e2 = s_ + t, e_ + t
             if units and units[-1][2] == c and s2 - units[-1][1] < 0.5:
                 units[-1][1] = e2
             else:
-                units.append([s2, e2, c])
+                units.append([s2, e2, c, f_])
         t += chunk_s
     return dict(duration=duration, adult_hz=round(float(np.median(adult)), 1),
                 kid_hz=round(float(np.median(kid)), 1),
-                units=[[round(s_, 2), round(e_, 2), c] for s_, e_, c in units])
+                units=[[round(u[0], 2), round(u[1], 2), int(u[2])] + ([u[3]] if len(u) > 3 else [])
+                       for u in units])
 
 
 def transcribe_units(wav16, units, cache, model_name="small"):
@@ -369,6 +372,23 @@ def main():
         segres = segment_file(wav16, _dur)
         json.dump(segres, open(units_path, "w"), ensure_ascii=False)
     units = [tuple(u) for u in segres["units"]]
+    # final classification pass: the two voices are a fixed ~2x apart, so a unit
+    # whose own pitch sits inside one cluster is that voice whatever the frame
+    # vote said (children units were being called sheikh)
+    fixed = 0
+    a_hz, k_hz = segres["adult_hz"], segres["kid_hz"]
+    for idx, u in enumerate(units):
+        if len(u) < 4 or not u[3]:
+            continue
+        f = u[3]
+        if abs(f - k_hz) <= 0.15 * k_hz and u[2] != 2:
+            units[idx] = (u[0], u[1], 2) + tuple(u[3:])
+            fixed += 1
+        elif abs(f - a_hz) <= 0.15 * a_hz and u[2] != 1:
+            units[idx] = (u[0], u[1], 1) + tuple(u[3:])
+            fixed += 1
+    if fixed:
+        print("reclassified %d unit(s) by their own mean pitch" % fixed)
     print("adult %.0f kids %.0f units %d" % (segres["adult_hz"], segres["kid_hz"], len(units)))
 
     asr = transcribe_units(wav16, units, os.path.join(work, "asr_units.jsonl"), args.model)
@@ -554,7 +574,8 @@ def main():
     # unit timeline kept next to the build: the gates judge every output file
     # against these units instead of re-clustering the cut file
     json.dump({"duration": round(duration, 3), "adult_hz": segres["adult_hz"],
-               "kid_hz": segres["kid_hz"], "units": [[round(a_, 2), round(b_, 2), int(c_)] for a_, b_, c_ in units]},
+               "kid_hz": segres["kid_hz"],
+               "units": [[round(u[0], 2), round(u[1], 2), int(u[2])] + ([u[3]] if len(u) > 3 else []) for u in units]},
               open(os.path.join(args.out, "units.json"), "w"), ensure_ascii=False)
 
     with open(os.path.join(args.out, "report.csv"), "w", newline="") as f:
