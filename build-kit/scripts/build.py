@@ -35,22 +35,58 @@ def sim(a, b):
 
 
 def decode_wav(src, dst, sr, ac):
-    if not os.path.exists(dst):
+    """Decode once, and trust the stored wav only if it is really the whole
+    master.  A truncated decode used to survive because the file existed: a
+    3044 s master left a wav that 211 of 287 files were cut from as 466-byte
+    stubs."""
+    ok = False
+    if os.path.exists(dst):
+        try:
+            import wave as _w
+            w_ = _w.open(dst)
+            n_ = w_.getnframes(); fr_ = w_.getframerate() or sr
+            w_.close()
+            dur = n_ / float(fr_)
+            want = 0.0
+            try:
+                want = float(subprocess.run(
+                    ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                     "-of", "csv=p=0", src], capture_output=True, text=True).stdout.strip() or 0)
+            except Exception:
+                want = 0.0
+            ok = (dur > 1.0 and os.path.getsize(dst) > 1024
+                  and (want <= 0 or dur > want * 0.98))
+        except Exception:
+            ok = False
+        if not ok:
+            print("stale/short wav (%s) - decoding again" % dst)
+            os.remove(dst)
+    if not ok:
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-ac", str(ac),
                         "-ar", str(sr), "-f", "wav", dst], check=True)
     return dst
 
 
 def frame_db(path, sr=16000):
+    """RMS per 10 ms frame, read in blocks: a 4-hour master is about 1 GB as
+    float32 and loading it whole is what killed builds with OOM.  The block
+    boundaries are whole multiples of the hop, so the values are identical."""
     import wave
     w = wave.open(path)
-    n = w.getnframes()
-    x = np.frombuffer(w.readframes(n), dtype="<i2").astype(np.float32) / 32768
-    w.close()
     hop = int(sr * 0.010)
-    m = len(x) // hop
-    fr = x[:m * hop].reshape(m, hop)
-    return 20 * np.log10(np.sqrt((fr ** 2).mean(axis=1)) + 1e-12)
+    per_block = hop * 600
+    out = []
+    while True:
+        raw = w.readframes(per_block)
+        if not raw:
+            break
+        x = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768
+        m = len(x) // hop
+        if m:
+            fr = x[:m * hop].reshape(m, hop)
+            out.append(20 * np.log10(np.sqrt((fr ** 2).mean(axis=1)) + 1e-12))
+    w.close()
+    return np.concatenate(out) if out else np.zeros(0, dtype=np.float32)
 
 
 def segment_file(wav16, duration, chunk_s=600.0, overlap=2.0):
@@ -272,6 +308,15 @@ def align_explicit(blocks, texts):
     return groups
 
 
+def cov_sim(btok, vtok):
+    """How much of the verse's word sequence the block carries, in order."""
+    if not btok or not vtok:
+        return 0.0
+    sm = difflib.SequenceMatcher(None, btok, vtok, autojunk=False)
+    lcs = sum(m.size for m in sm.get_matching_blocks())
+    return lcs / float(len(vtok))
+
+
 def align_blocks(blocks, texts, min_cov=0.25):
     """DP: assign consecutive blocks to consecutive verses (1..3 blocks per verse)."""
     C, V = len(blocks), len(texts)
@@ -292,9 +337,18 @@ def align_blocks(blocks, texts, min_cov=0.25):
                     continue
                 # per-block similarity, not the concatenation: a single garbage
                 # block inside a group must not drag the whole verse's score
-                sc = [sim(blocks[x]["tok"], texts[v - 1]) for x in range(c - k, c)]
+                sc = [cov_sim(blocks[x]["tok"], texts[v - 1]) for x in range(c - k, c)]
                 s = sum(sc) / len(sc)
-                cost = dp[c - k][v - 1] + sum(1.0 - x for x in sc) + 0.02 * (k - 1)
+                # the best-matching block identifies the verse; the rest of the
+                # group are the children's repeats of it, which ASR renders
+                # badly.  Summing every block's similarity made a verse pay for
+                # each repeat it owns, so the DP pushed repeats onto the next
+                # verse (020: verse 10 is taught in two chunks and lost one).
+                # extras (the children's repeats of the same verse) are cheap
+                # but not free: a block that does not match the verse at all
+                # must not be absorbed just because some neighbour matches
+                miss = sorted(1.0 - x for x in sc)
+                cost = dp[c - k][v - 1] + miss[0] + 0.5 * sum(miss[1:]) + 0.02 * (k - 1)
                 if cost < dp[c][v]:
                     dp[c][v] = cost
                     back[c][v] = (k, s)
@@ -484,14 +538,53 @@ def main():
     start_block = len(lead)
 
     body = blocks[start_block:]
+    # A merge in merge.json means the recording teaches two verses as one unit:
+    # there is no block for the second verse at all.  Aligning to the raw verse
+    # list forces a block onto it and pushes every following verse down by one
+    # (020: verses 2..12 all held the previous verse).  Align to the merged
+    # targets instead, then map the labels back.
+    merges0 = []
+    mp0 = os.path.join(work, "merge.json")
+    if os.path.exists(mp0):
+        merges0 = [list(m) for m in json.load(open(mp0)).get("merges", [])]
+    skip_v = {m[1] for m in merges0 if len(m) > 1}
+    targets = []
+    for v in range(1, len(texts_n) + 1):
+        if v in skip_v:
+            continue
+        pair = next((m for m in merges0 if m[0] == v), None)
+        if pair:
+            targets.append([v, texts_n[v - 1] + texts_n[pair[1] - 1], pair])
+        else:
+            targets.append([v, texts_n[v - 1], None])
+    ttexts = [t[1] for t in targets]
+    if merges0:
+        print("aligning to %d targets (%d verses, merges %s)" % (len(targets), len(texts_n), merges0))
     if args.explicit_map:
         for b in body:
             b["tok"] = normalize(b["text"])
-        ex = align_explicit(body, texts_n)
+        ex = align_explicit(body, ttexts)
         al = [dict(verse=g["verse"], blocks=g["blocks"], sim=g["sim"]) for g in ex]
-        print("explicit map: %d blocks -> %d verses" % (len(body), len(texts_n)))
+        print("explicit map: %d blocks -> %d verses" % (len(body), len(targets)))
     else:
-        al = align_blocks(body, texts_n)
+        al = align_blocks(body, ttexts)
+    for a_ in al:
+        a_["ti"] = a_["verse"]
+        lab, _, pair = targets[a_["verse"] - 1]
+        a_["verse"] = lab
+        if pair:
+            a_["merged"] = pair
+    if os.environ.get("DBG_ALIGN"):
+        weak = [(a_["verse"], round(max(cov_sim(body[i]["tok"], ttexts[a_["ti"] - 1]) for i in a_["blocks"]), 2))
+                for a_ in al]
+        low = [w for w in weak if w[1] < 0.30]
+        print("WEAK_TARGETS %d: %s" % (len(low), low[:40]))
+        for a_ in al:
+            if 1 <= a_["verse"] <= 12:
+                bs = [body[i] for i in a_["blocks"]]
+                print("  v%-3d blk %s %.2f-%.2f sim=%.2f | %s" % (
+                    a_["verse"], a_["blocks"], bs[0]["start"], bs[-1]["end"], a_["sim"],
+                    " || ".join(b["text"][:28] for b in bs)))
     # a block whose transcript came back empty cannot be judged by text; the DP
     # still places it, but the build says so instead of hiding it
     empty = [i for i, b in enumerate(body) if len(b["tok"]) == 0]
@@ -501,8 +594,8 @@ def main():
         for a_ in al:
             if any(i in a_["blocks"] for i in empty):
                 a_["needs_map"] = True
-    print("aligned %d blocks to %d verses; min sim %.2f" %
-          (len(body), len(texts_n), min(a["sim"] for a in al)))
+    print("aligned %d blocks to %d targets; min sim %.2f" %
+          (len(body), len(targets), min(a["sim"] for a in al)))
 
     db = frame_db(wav16)
     thr = float(np.percentile(db, 60)) - 15.0
@@ -540,8 +633,10 @@ def main():
     pin_path0 = os.path.join(work, "pinned.json")
     if os.path.exists(pin_path0):
         pins = json.load(open(pin_path0))
-        V = len(texts_n)
+        V = len(targets)
         for k in sorted(pins, key=lambda x: float(pins[x]["time"])):
+            if pins[k].get("no_split"):
+                continue
             t = float(pins[k]["time"])
             for gi, g in enumerate(groups):
                 if g["start"] < t < g["end"] - 0.2:
@@ -567,6 +662,9 @@ def main():
         merges = [list(m) for m in json.load(open(mp)).get("merges", [])]
         for pair in merges:
             a, b = pair[0], pair[1]
+            if any(g.get("merged") == pair for g in groups):
+                print("merged verses %s already one target" % pair)
+                continue
             ga = next((g for g in groups if g["verse"] == a), None)
             gb = next((g for g in groups if g["verse"] == b), None)
             if ga is None or gb is None:

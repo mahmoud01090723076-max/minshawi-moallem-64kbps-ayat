@@ -196,6 +196,14 @@ def main():
     # pass every acoustic check and still put a word in the wrong verse, so this
     # is part of the gate, not an optional script.
     if not a.skip_slow:
+        # the model is still held here; the child then dies on memory and the
+        # gate prints "text gate: []" with no diagnosis.  Release it first.
+        try:
+            del model
+        except Exception:
+            pass
+        import gc
+        gc.collect()
         r = subprocess.run(["python3", os.path.join(os.path.dirname(os.path.abspath(__file__)), "file_check.py"),
                             "--build", a.build, "--text", a.text], capture_output=True, text=True)
         tail = (r.stdout or "").strip().splitlines()[-1:]
