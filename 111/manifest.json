@@ -1,0 +1,105 @@
+{
+ "surah": 111,
+ "ayah_count": 5,
+ "bitrate": "64k",
+ "channels": 1,
+ "sample_rate": 44100,
+ "source": "/tmp/src/111-.mp3",
+ "teacher_repeat": true,
+ "pitch_adult_hz": 175.2,
+ "pitch_kids_hz": 358.2,
+ "units": 12,
+ "blocks": 6,
+ "range_start": 0.0,
+ "range_end": 66.41,
+ "ayahs": [
+  {
+   "ayah": 0,
+   "file": "111_000.mp3",
+   "start": 0.0,
+   "end": 9.88,
+   "duration": 9.88,
+   "content": "basmala"
+  },
+  {
+   "ayah": 1,
+   "file": "111_001.mp3",
+   "start": 9.88,
+   "end": 23.59,
+   "duration": 13.71,
+   "sim": 0.2,
+   "sheikh": [
+    9.92,
+    16.08
+   ],
+   "kids": [
+    16.79,
+    22.95
+   ]
+  },
+  {
+   "ayah": 2,
+   "file": "111_002.mp3",
+   "start": 23.59,
+   "end": 36.69,
+   "duration": 13.1,
+   "sim": 0.833,
+   "sheikh": [
+    23.67,
+    29.86
+   ],
+   "kids": [
+    30.19,
+    36.32
+   ]
+  },
+  {
+   "ayah": 3,
+   "file": "111_003.mp3",
+   "start": 36.69,
+   "end": 45.83,
+   "duration": 9.14,
+   "sim": 0.667,
+   "sheikh": [
+    36.73,
+    41.08
+   ],
+   "kids": [
+    41.37,
+    45.69
+   ]
+  },
+  {
+   "ayah": 4,
+   "file": "111_004.mp3",
+   "start": 45.83,
+   "end": 55.97,
+   "duration": 10.14,
+   "sim": 0.667,
+   "sheikh": [
+    46.0,
+    50.63
+   ],
+   "kids": [
+    50.93,
+    55.5
+   ]
+  },
+  {
+   "ayah": 5,
+   "file": "111_005.mp3",
+   "start": 55.97,
+   "end": 66.41,
+   "duration": 10.44,
+   "sim": 1.0,
+   "sheikh": [
+    56.01,
+    60.79
+   ],
+   "kids": [
+    61.75,
+    65.96
+   ]
+  }
+ ]
+}
