@@ -166,6 +166,11 @@ def group_units(units, asr):
     i = 0
     while i < len(units):
         if units[i][2] != 1:
+            # a children unit that opens the list (or follows another children
+            # unit) belongs to the repeat of the block before it
+            if blocks and not blocks[-1]["kids"]:
+                blocks[-1]["kids"].append(i)
+                blocks[-1]["end"] = units[i][1]
             i += 1
             continue
         j = i

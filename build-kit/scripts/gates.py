@@ -171,6 +171,18 @@ def main():
         if n_bad:
             fails.append("%d round-trip failures" % n_bad)
 
+    # mandatory text gate: every file must carry its own verse.  A build can
+    # pass every acoustic check and still put a word in the wrong verse, so this
+    # is part of the gate, not an optional script.
+    if not a.skip_slow:
+        r = subprocess.run(["python3", os.path.join(os.path.dirname(os.path.abspath(__file__)), "file_check.py"),
+                            "--build", a.build, "--text", a.text], capture_output=True, text=True)
+        tail = (r.stdout or "").strip().splitlines()[-1:]
+        print("text gate:", tail)
+        if "flagged 0" not in (r.stdout or ""):
+            fails.append("text gate: %s" % tail)
+            print((r.stdout or "")[-1200:])
+
     print("\nRESULT:", "PASS" if not fails else "FAIL")
     for f in fails:
         print("  -", f)
