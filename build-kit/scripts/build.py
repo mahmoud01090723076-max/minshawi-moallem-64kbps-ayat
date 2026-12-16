@@ -421,11 +421,11 @@ def main():
                            body_blocks=list(a["blocks"]), needs_map=a.get("needs_map")))
 
     for g in groups:
-        ke = [units[body[b]["kids"][-1]][1] for b in g["body_blocks"] if body[b]["kids"]]
-        # a trailing sheikh unit after the children's repeat (pattern A K A) is
-        # part of this verse: the cut must fall after it, not after the repeat
-        ae = [units[body[b]["adult"][-1]][1] for b in g["body_blocks"]]
-        ke = ke + ae
+        # cut after the children's repeat of the verse's LAST block.  A trailing
+        # sheikh-only block is not trusted here: when the DP hands one over from
+        # the next verse, using its end moves the cut inside that verse (021).
+        lb = body[g["body_blocks"][-1]]
+        ke = [units[lb["kids"][-1]][1]] if lb["kids"] else []
         g["cut_from"] = (max(ke) - 0.08) if ke else g["end"]
     # a block that runs into the next verse needs a cut inside the unit
     forced = {}
