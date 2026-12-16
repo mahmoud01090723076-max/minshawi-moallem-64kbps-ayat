@@ -42,4 +42,3 @@ boundary,time,level_db,silence_s,status,note
 41,2011.51,-47.3,0.75,PASS,
 42,2045.53,-47.9,0.53,PASS,
 43,2080.57,-54.3,0.46,PASS,
-# manual_verification: 013_042 tail (last 9 s) re-transcribed at beam 5 -> "وسيعلم الكفار لمن عقبى الدار"; the file ends after the last children unit (2080.30) and contains the complete verse. The file-level gate flagged it only because whisper missed the children's final words.
