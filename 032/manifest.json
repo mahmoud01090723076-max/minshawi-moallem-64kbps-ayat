@@ -17,16 +17,16 @@
    "ayah": 0,
    "file": "032_000.mp3",
    "start": 0.0,
-   "end": 7.81,
-   "duration": 7.81,
+   "end": 7.69,
+   "duration": 7.69,
    "content": "basmala"
   },
   {
    "ayah": 1,
    "file": "032_001.mp3",
-   "start": 7.81,
-   "end": 22.03,
-   "duration": 14.22,
+   "start": 7.69,
+   "end": 21.87,
+   "duration": 14.18,
    "sim": 0.0,
    "sheikh": [
     7.91,
@@ -40,9 +40,9 @@
   {
    "ayah": 2,
    "file": "032_002.mp3",
-   "start": 22.03,
-   "end": 36.21,
-   "duration": 14.18,
+   "start": 21.87,
+   "end": 36.02,
+   "duration": 14.15,
    "sim": 0.75,
    "sheikh": [
     22.14,
@@ -56,9 +56,9 @@
   {
    "ayah": 3,
    "file": "032_003.mp3",
-   "start": 36.21,
-   "end": 71.95,
-   "duration": 35.74,
+   "start": 36.02,
+   "end": 71.83,
+   "duration": 35.81,
    "sim": 0.757,
    "sheikh": [
     36.24,
@@ -72,9 +72,9 @@
   {
    "ayah": 4,
    "file": "032_004.mp3",
-   "start": 71.95,
-   "end": 118.71,
-   "duration": 46.76,
+   "start": 71.83,
+   "end": 118.48,
+   "duration": 46.65,
    "sim": 0.816,
    "sheikh": [
     72.06,
@@ -88,9 +88,9 @@
   {
    "ayah": 5,
    "file": "032_005.mp3",
-   "start": 118.71,
-   "end": 154.59,
-   "duration": 35.88,
+   "start": 118.48,
+   "end": 154.43,
+   "duration": 35.95,
    "sim": 0.857,
    "sheikh": [
     118.74,
@@ -104,9 +104,9 @@
   {
    "ayah": 6,
    "file": "032_006.mp3",
-   "start": 154.59,
-   "end": 166.93,
-   "duration": 12.34,
+   "start": 154.43,
+   "end": 166.95,
+   "duration": 12.52,
    "sim": 0.667,
    "sheikh": [
     154.69,
@@ -120,9 +120,9 @@
   {
    "ayah": 7,
    "file": "032_007.mp3",
-   "start": 166.93,
-   "end": 187.74,
-   "duration": 20.81,
+   "start": 166.95,
+   "end": 187.75,
+   "duration": 20.8,
    "sim": 0.737,
    "sheikh": [
     167.16,
@@ -136,9 +136,9 @@
   {
    "ayah": 8,
    "file": "032_008.mp3",
-   "start": 187.74,
-   "end": 207.07,
-   "duration": 19.33,
+   "start": 187.75,
+   "end": 206.84,
+   "duration": 19.09,
    "sim": 0.625,
    "sheikh": [
     187.94,
@@ -152,9 +152,9 @@
   {
    "ayah": 9,
    "file": "032_009.mp3",
-   "start": 207.07,
-   "end": 233.7,
-   "duration": 26.63,
+   "start": 206.84,
+   "end": 233.6,
+   "duration": 26.76,
    "sim": 0.552,
    "sheikh": [
     207.09,
@@ -168,9 +168,9 @@
   {
    "ayah": 10,
    "file": "032_010.mp3",
-   "start": 233.7,
-   "end": 265.26,
-   "duration": 31.56,
+   "start": 233.6,
+   "end": 265.17,
+   "duration": 31.57,
    "sim": 0.714,
    "sheikh": [
     233.71,
@@ -184,9 +184,9 @@
   {
    "ayah": 11,
    "file": "032_011.mp3",
-   "start": 265.26,
-   "end": 286.83,
-   "duration": 21.57,
+   "start": 265.17,
+   "end": 286.68,
+   "duration": 21.51,
    "sim": 0.818,
    "sheikh": [
     265.37,
@@ -200,9 +200,9 @@
   {
    "ayah": 12,
    "file": "032_012.mp3",
-   "start": 286.83,
-   "end": 324.41,
-   "duration": 37.58,
+   "start": 286.68,
+   "end": 324.32,
+   "duration": 37.64,
    "sim": 0.667,
    "sheikh": [
     286.9,
@@ -216,9 +216,9 @@
   {
    "ayah": 13,
    "file": "032_013.mp3",
-   "start": 324.41,
-   "end": 359.32,
-   "duration": 34.91,
+   "start": 324.32,
+   "end": 359.09,
+   "duration": 34.77,
    "sim": 0.727,
    "sheikh": [
     324.48,
@@ -232,9 +232,9 @@
   {
    "ayah": 14,
    "file": "032_014.mp3",
-   "start": 359.32,
-   "end": 394.31,
-   "duration": 34.99,
+   "start": 359.09,
+   "end": 394.11,
+   "duration": 35.02,
    "sim": 0.857,
    "sheikh": [
     359.35,
@@ -248,9 +248,9 @@
   {
    "ayah": 15,
    "file": "032_015.mp3",
-   "start": 394.31,
-   "end": 426.38,
-   "duration": 32.07,
+   "start": 394.11,
+   "end": 426.08,
+   "duration": 31.97,
    "sim": 0.733,
    "sheikh": [
     394.37,
@@ -264,9 +264,9 @@
   {
    "ayah": 16,
    "file": "032_016.mp3",
-   "start": 426.38,
-   "end": 454.63,
-   "duration": 28.25,
+   "start": 426.08,
+   "end": 454.36,
+   "duration": 28.28,
    "sim": 0.696,
    "sheikh": [
     426.42,
@@ -280,9 +280,9 @@
   {
    "ayah": 17,
    "file": "032_017.mp3",
-   "start": 454.63,
-   "end": 485.78,
-   "duration": 31.15,
+   "start": 454.36,
+   "end": 485.52,
+   "duration": 31.16,
    "sim": 0.769,
    "sheikh": [
     454.63,
@@ -296,9 +296,9 @@
   {
    "ayah": 18,
    "file": "032_018.mp3",
-   "start": 485.78,
-   "end": 504.19,
-   "duration": 18.41,
+   "start": 485.52,
+   "end": 504.22,
+   "duration": 18.7,
    "sim": 0.353,
    "sheikh": [
     485.91,
@@ -312,9 +312,9 @@
   {
    "ayah": 19,
    "file": "032_019.mp3",
-   "start": 504.19,
-   "end": 531.07,
-   "duration": 26.88,
+   "start": 504.22,
+   "end": 530.97,
+   "duration": 26.75,
    "sim": 0.583,
    "sheikh": [
     504.42,
@@ -328,9 +328,9 @@
   {
    "ayah": 20,
    "file": "032_020.mp3",
-   "start": 531.07,
-   "end": 582.45,
-   "duration": 51.38,
+   "start": 530.97,
+   "end": 582.31,
+   "duration": 51.34,
    "sim": 0.791,
    "sheikh": [
     531.14,
@@ -344,9 +344,9 @@
   {
    "ayah": 21,
    "file": "032_021.mp3",
-   "start": 582.45,
-   "end": 603.85,
-   "duration": 21.4,
+   "start": 582.31,
+   "end": 603.65,
+   "duration": 21.34,
    "sim": 0.706,
    "sheikh": [
     582.59,
@@ -360,9 +360,9 @@
   {
    "ayah": 22,
    "file": "032_022.mp3",
-   "start": 603.85,
-   "end": 632.81,
-   "duration": 28.96,
+   "start": 603.65,
+   "end": 632.74,
+   "duration": 29.09,
    "sim": 0.571,
    "sheikh": [
     603.87,
@@ -376,9 +376,9 @@
   {
    "ayah": 23,
    "file": "032_023.mp3",
-   "start": 632.81,
-   "end": 666.92,
-   "duration": 34.11,
+   "start": 632.74,
+   "end": 666.81,
+   "duration": 34.07,
    "sim": 0.714,
    "sheikh": [
     632.95,
@@ -392,9 +392,9 @@
   {
    "ayah": 24,
    "file": "032_024.mp3",
-   "start": 666.92,
-   "end": 692.36,
-   "duration": 25.44,
+   "start": 666.81,
+   "end": 692.19,
+   "duration": 25.38,
    "sim": 0.8,
    "sheikh": [
     667.02,
@@ -408,9 +408,9 @@
   {
    "ayah": 25,
    "file": "032_025.mp3",
-   "start": 692.36,
-   "end": 712.86,
-   "duration": 20.5,
+   "start": 692.19,
+   "end": 712.77,
+   "duration": 20.58,
    "sim": 0.818,
    "sheikh": [
     692.41,
@@ -424,9 +424,9 @@
   {
    "ayah": 26,
    "file": "032_026.mp3",
-   "start": 712.86,
-   "end": 746.63,
-   "duration": 33.77,
+   "start": 712.77,
+   "end": 746.5,
+   "duration": 33.73,
    "sim": 0.889,
    "sheikh": [
     713.01,
@@ -440,9 +440,9 @@
   {
    "ayah": 27,
    "file": "032_027.mp3",
-   "start": 746.63,
-   "end": 782.03,
-   "duration": 35.4,
+   "start": 746.5,
+   "end": 781.84,
+   "duration": 35.34,
    "sim": 0.882,
    "sheikh": [
     746.68,
@@ -456,9 +456,9 @@
   {
    "ayah": 28,
    "file": "032_028.mp3",
-   "start": 782.03,
-   "end": 797.37,
-   "duration": 15.34,
+   "start": 781.84,
+   "end": 797.12,
+   "duration": 15.28,
    "sim": 0.857,
    "sheikh": [
     782.09,
@@ -472,9 +472,9 @@
   {
    "ayah": 29,
    "file": "032_029.mp3",
-   "start": 797.37,
-   "end": 819.25,
-   "duration": 21.88,
+   "start": 797.12,
+   "end": 819.06,
+   "duration": 21.94,
    "sim": 0.909,
    "sheikh": [
     797.41,
@@ -488,9 +488,9 @@
   {
    "ayah": 30,
    "file": "032_030.mp3",
-   "start": 819.25,
+   "start": 819.06,
    "end": 833.62,
-   "duration": 14.37,
+   "duration": 14.56,
    "sim": 0.727,
    "sheikh": [
     819.34,
