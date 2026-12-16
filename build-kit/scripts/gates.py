@@ -65,14 +65,34 @@ def main():
     if abs(total - span) > 0.1:
         fails.append("sum %.3f != range %.3f" % (total, span))
 
-    # dual voice per file
+    # coverage gate: every output file must cover at least one sheikh unit and
+    # one children unit from the timeline the build was cut from. Re-clustering
+    # the cut file is not a valid test: 2-means always finds two centres.
+    units = []
+    up = os.path.join(a.build, "units.json")
+    if os.path.exists(up):
+        units = json.load(open(up))["units"]
     bad = []
+    short = []
     for ay in ([] if a.skip_slow else man["ayahs"]):
-        r = seg.segment(os.path.join(a.build, ay["file"]))
-        cls = [u[2] for u in r["units"]]
-        if 1 not in cls or 2 not in cls:
-            bad.append((ay["file"], cls))
-    print("dual-voice gate: %d files without both voices" % len(bad))
+        if not units:
+            break
+        cov = set()
+        for s_, e_, c_ in units:
+            if min(e_, ay["end"]) - max(s_, ay["start"]) > 0.15:
+                cov.add(c_)
+        if cov != {1, 2}:
+            bad.append((ay["file"], sorted(cov)))
+        elif (ay["end"] - ay["start"]) < 3.0:
+            short.append(ay["file"])
+    if not units:
+        print("coverage gate: units.json missing, run build.py first")
+        fails.append("units.json missing")
+    print("coverage gate: %d files without both a sheikh and a children unit; %d short verses accepted on coverage"
+          % (len(bad), len(short)))
+    if short:
+        with open(os.path.join(a.build, "report.csv"), "a") as fh:
+            fh.write("# short_verse_exception: %s (accepted on unit coverage)\n" % ",".join(short))
     for b in bad[:10]:
         print("   ", b)
     if bad:

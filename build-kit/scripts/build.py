@@ -372,6 +372,11 @@ def main():
                 rec["kids"] = [round(g["kids_start"], 2), round(g["kids_end"], 2)]
         manifest["ayahs"].append(rec)
     json.dump(manifest, open(os.path.join(args.out, "manifest.json"), "w"), ensure_ascii=False, indent=1)
+    # unit timeline kept next to the build: the gates judge every output file
+    # against these units instead of re-clustering the cut file
+    json.dump({"duration": round(duration, 3), "adult_hz": segres["adult_hz"],
+               "kid_hz": segres["kid_hz"], "units": [[round(a_, 2), round(b_, 2), int(c_)] for a_, b_, c_ in units]},
+              open(os.path.join(args.out, "units.json"), "w"), ensure_ascii=False)
 
     with open(os.path.join(args.out, "report.csv"), "w", newline="") as f:
         w = csv.writer(f)
