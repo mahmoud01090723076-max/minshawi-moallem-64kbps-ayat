@@ -19,9 +19,13 @@ man = json.load(open(os.path.join(build, "manifest.json")))
 os.makedirs(out, exist_ok=True)
 cut = 0.0
 total = 0.0
+last = man["ayahs"][-1]
 for ay in man["ayahs"]:
     dst = os.path.join(out, ay["file"])
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.3f" % cut, "-t", "%.3f" % (ay["end"] - cut),
+    # the final file must reach the master's last frame: a stream copy stops at
+    # the last complete frame, so give it a little slack at the end
+    span = ay["end"] - cut + (0.2 if ay is last else 0.0)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.3f" % cut, "-t", "%.3f" % span,
                     "-i", man["source"], "-map", "0:a", "-c", "copy", dst], check=True)
     d = probe(dst)
     total += d
