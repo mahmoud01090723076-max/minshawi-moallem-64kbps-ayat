@@ -4,7 +4,7 @@
  "bitrate": "64k",
  "channels": 1,
  "sample_rate": 44100,
- "source": "/tmp/src/108-.mp3",
+ "source": "/downloads/src/108.mp3",
  "teacher_repeat": true,
  "pitch_adult_hz": 190.8,
  "pitch_kids_hz": 379.7,
