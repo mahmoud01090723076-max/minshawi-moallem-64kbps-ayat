@@ -1,0 +1,220 @@
+{
+ "surah": 93,
+ "ayah_count": 11,
+ "bitrate": "64k",
+ "channels": 1,
+ "sample_rate": 44100,
+ "source": "/downloads/src/093-.mp3",
+ "teacher_repeat": true,
+ "pitch_adult_hz": 183.9,
+ "pitch_kids_hz": 372.4,
+ "units": 24,
+ "blocks": 12,
+ "range_start": 0.0,
+ "range_end": 128.05,
+ "ayahs": [
+  {
+   "ayah": 0,
+   "file": "093_000.mp3",
+   "start": 0.0,
+   "end": 10.12,
+   "duration": 10.12,
+   "content": "basmala"
+  },
+  {
+   "ayah": 1,
+   "file": "093_001.mp3",
+   "start": 10.12,
+   "end": 13.33,
+   "duration": 3.21,
+   "sim": 0.0,
+   "sheikh": [
+    10.15,
+    12.5
+   ],
+   "kids": [
+    12.5,
+    13.18
+   ]
+  },
+  {
+   "ayah": 2,
+   "file": "093_002.mp3",
+   "start": 13.33,
+   "end": 20.02,
+   "duration": 6.69,
+   "sim": 0.0,
+   "sheikh": [
+    13.43,
+    16.43
+   ],
+   "kids": [
+    16.8,
+    19.84
+   ]
+  },
+  {
+   "ayah": 3,
+   "file": "093_003.mp3",
+   "start": 20.02,
+   "end": 30.57,
+   "duration": 10.55,
+   "sim": 0.0,
+   "sheikh": [
+    20.17,
+    25.07
+   ],
+   "kids": [
+    25.36,
+    30.27
+   ]
+  },
+  {
+   "ayah": 4,
+   "file": "093_004.mp3",
+   "start": 30.57,
+   "end": 43.35,
+   "duration": 12.78,
+   "sim": 0.0,
+   "sheikh": [
+    30.67,
+    36.78
+   ],
+   "kids": [
+    37.03,
+    43.18
+   ]
+  },
+  {
+   "ayah": 5,
+   "file": "093_005.mp3",
+   "start": 43.35,
+   "end": 55.32,
+   "duration": 11.97,
+   "sim": 0.0,
+   "sheikh": [
+    43.48,
+    49.11
+   ],
+   "kids": [
+    49.41,
+    55.06
+   ]
+  },
+  {
+   "ayah": 6,
+   "file": "093_006.mp3",
+   "start": 55.32,
+   "end": 66.92,
+   "duration": 11.6,
+   "sim": 0.0,
+   "sheikh": [
+    55.5,
+    60.97
+   ],
+   "kids": [
+    61.26,
+    66.74
+   ]
+  },
+  {
+   "ayah": 7,
+   "file": "093_007.mp3",
+   "start": 66.92,
+   "end": 80.31,
+   "duration": 13.39,
+   "sim": 0.333,
+   "sheikh": [
+    67.04,
+    73.41
+   ],
+   "kids": [
+    73.7,
+    80.08
+   ]
+  },
+  {
+   "ayah": 8,
+   "file": "093_008.mp3",
+   "start": 80.31,
+   "end": 92.88,
+   "duration": 12.57,
+   "sim": 0.0,
+   "sheikh": [
+    80.48,
+    86.31
+   ],
+   "kids": [
+    86.62,
+    93.13
+   ]
+  },
+  {
+   "ayah": 9,
+   "file": "093_009.mp3",
+   "start": 92.88,
+   "end": 103.53,
+   "duration": 10.65,
+   "sim": 0.25,
+   "sheikh": [
+    93.13,
+    98.45
+   ],
+   "kids": [
+    98.45,
+    103.29
+   ]
+  },
+  {
+   "ayah": 10,
+   "file": "093_010.mp3",
+   "start": 103.53,
+   "end": 115.97,
+   "duration": 12.44,
+   "sim": 0.25,
+   "sheikh": [
+    103.71,
+    109.58
+   ],
+   "kids": [
+    109.91,
+    115.76
+   ]
+  },
+  {
+   "ayah": 11,
+   "file": "093_011.mp3",
+   "start": 115.97,
+   "end": 128.05,
+   "duration": 12.08,
+   "sim": 1.0,
+   "sheikh": [
+    116.12,
+    121.77
+   ],
+   "kids": [
+    122.17,
+    127.8
+   ]
+  }
+ ],
+ "explicit_map": [
+  {
+   "why": "basmala block swallowed ayah 1: the children's unit 5.3-13.2 s held the basmala repeat then ayah 1",
+   "splits": [
+    {
+     "t": 10.15,
+     "between": "الرحيم / والضحى",
+     "level_db": -53.0
+    },
+    {
+     "t": 12.5,
+     "between": "sheikh والضحى / children والضحى",
+     "level_db": -47.2
+    }
+   ],
+   "units_after_split": 24,
+   "blocks": 12
+  }
+ ]
+}

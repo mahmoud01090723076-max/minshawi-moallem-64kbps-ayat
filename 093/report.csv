@@ -1,0 +1,13 @@
+boundary,time,level_db,silence_s,status,note
+1,10.12,-46.2,0.3,PASS,
+2,13.33,-37.1,0.24,PASS,
+3,20.02,-44.6,0.29,PASS,
+4,30.57,-40.8,0.23,PASS,
+5,43.35,-42.0,0.27,PASS,
+6,55.32,-49.3,0.46,PASS,
+7,66.92,-38.4,0.3,PASS,
+8,80.31,-40.9,0.39,PASS,
+9,92.88,-48.8,0.46,PASS,
+10,103.53,-49.5,0.41,PASS,
+11,115.97,-38.0,0.32,PASS,
+# EXPLICIT_MAP 093: units 1 (5.3-13.2 s) split at 10.15 s (الرحيم/والضحى, -53.0 dB) and 12.50 s (sheikh/children والضحى, -47.2 dB) -> 24 units, 12 blocks = basmala + 11 ayahs
