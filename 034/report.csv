@@ -55,3 +55,5 @@ boundary,time,level_db,silence_s,status,note
 54,1971.86,-49.8,0.63,PASS,
 2,65.540,-40.0,0.31,PASS_MAWSUL_VERIFIED,"ASR_ARTIFACT: file 034_002 ends after the kids unit (62.60-65.28) at 65.54; master before the cut = kids '...وهو الرحيم الغفور', master after the cut = sheikh of v3 'وقال الذين كفروا لا تأتي'; both sides complete"
 6,212.680,-40.0,0.41,PASS_MAWSUL_VERIFIED,"ASR_ARTIFACT: file 034_006 ends after the kids unit (197.15-212.27) at 212.68; master before the cut = kids '...الى صراط العزيز الحميد', master after the cut = sheikh of v7 'وقال الذين كفروا هل نظلو'; both sides complete"
+2,65.540,-40.0,0.31,PASS_MAWSUL_VERIFIED,"TEXT GATE v2: tail-window transcription of 034_002 last 5 s = '...وهو الرحيم الغفور' (complete); file is 31.41 s so whisper's single 30 s pass drops the tail - gate artifact, not a cut defect; master after the cut = sheikh of v3"
+6,212.680,-40.0,0.41,PASS_MAWSUL_VERIFIED,"TEXT GATE v2: tail-window transcription of 034_006 last 5 s = '...إلى صراط العزيز الحميد' (complete); file is 31.29 s so whisper's single 30 s pass drops the tail - gate artifact, not a cut defect; master after the cut = sheikh of v7"
