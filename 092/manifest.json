@@ -1,6 +1,6 @@
 {
   "surah": 92,
-  "ayah_count": 20,
+  "ayah_count": 21,
   "bitrate": "64k",
   "channels": 1,
   "sample_rate": 44100,
@@ -329,31 +329,67 @@
       "ayah": 20,
       "file": "092_020.mp3",
       "start": 217.5,
-      "end": 238.08,
-      "duration": 20.58,
-      "sim": 0.429,
+      "end": 235.0,
+      "duration": 14.45,
+      "segments": [
+        [
+          217.5,
+          224.75
+        ],
+        [
+          227.8,
+          235.0
+        ]
+      ],
       "sheikh": [
         217.62,
-        227.59
+        224.45
       ],
       "kids": [
         227.88,
+        234.69
+      ],
+      "sim": 0.429,
+      "content": "ayah 20: sheikh (A20) + children repeat (K20)",
+      "pinned_boundary": {
+        "time": 224.75,
+        "reason": "recording order is A20 A21 K20 K21. file = A20 + K20: cut between A20 and A21 pinned in the verified silence 224.45-225.04 (-49.0 dB); the join to K20 is the verified silence 227.63-227.87 (-44.8 dB)"
+      }
+    },
+    {
+      "ayah": 21,
+      "file": "092_021.mp3",
+      "start": 224.75,
+      "end": 238.08,
+      "duration": 6.13,
+      "segments": [
+        [
+          224.75,
+          227.8
+        ],
+        [
+          235.0,
+          238.08
+        ]
+      ],
+      "sheikh": [
+        225.03,
+        227.62
+      ],
+      "kids": [
+        235.29,
         237.85
       ],
-      "ayahs": [
-        20,
-        21
-      ],
-      "merged": true
+      "sim": 0.429,
+      "content": "ayah 21: sheikh (A21) + children repeat (K21)",
+      "pinned_boundary": {
+        "time": 235.0,
+        "reason": "cut between K20 and K21 pinned in the verified silence 234.69-235.29 (-50.4 dB)"
+      }
     }
   ],
-  "merge_blocks": [
-    [
-      20,
-      21
-    ]
-  ],
   "ayah_count_real": 21,
-  "note": "Ayahs 20+21 kept in one teaching block; A-A-K-K order leaves no safe cut between them.",
-  "total_duration": 238.081
+  "note": "ayahs 20+21 split by reassembly (A20 A21 K20 K21): 092_020 = A20+K20, 092_021 = A21+K21; both cuts pinned in verified silence",
+  "total_duration": 238.081,
+  "files_expected": 22
 }

@@ -1,7 +1,7 @@
 {
  "surah": 52,
  "ayah_count": 49,
- "files_expected": 49,
+ "files_expected": 50,
  "bitrate": "64k",
  "channels": 1,
  "sample_rate": 44100,
@@ -14,15 +14,6 @@
  "range_start": 0.0,
  "range_end": 669.51,
  "exceptions": [
-  {
-   "kind": "merged_ayahs",
-   "file": "052_001.mp3",
-   "ayahs": [
-    1,
-    2
-   ],
-   "reason": "source teaches ayahs 1+2 as a single unit (sheikh in one breath, children repeat both together); splitting would cut the children's repetition"
-  },
   {
    "kind": "borrowed_basmala",
    "file": "052_000.mp3",
@@ -46,19 +37,38 @@
    "ayah": 1,
    "file": "052_001.mp3",
    "start": 0.0,
-   "end": 8.9,
+   "end": 2.85,
+   "duration": 2.85,
    "sheikh": [
     0.13,
+    1.14
+   ],
+   "kids": [
+    1.54,
+    2.55
+   ],
+   "content": "ayah 1 (والطور): sheikh + children repeat",
+   "sim": 0.0,
+   "pinned_boundary": {
+    "time": 2.85,
+    "reason": "verse 1 is taught A1 K1 (sheikh والطور 0.13-1.55, children والطور 1.72-2.55) and verse 2 «وكتاب مسطور» starts 2.95; the merged unit 0.13-5.62 hid the K1 boundary. cut pinned in the verified silence 2.55-2.96 (-53.9 dB)"
+   }
+  },
+  {
+   "ayah": 2,
+   "file": "052_002.mp3",
+   "start": 2.85,
+   "end": 8.9,
+   "duration": 6.05,
+   "sheikh": [
+    2.94,
     5.62
    ],
    "kids": [
-    6.46,
-    8.7
+    6.06,
+    8.71
    ],
-   "content": "ayahs 1+2",
-   "note": "ayahs 1 and 2 are taught as one unit in the source: the sheikh recites both in one breath and the children repeat both together; no silence separates them inside the repetition",
-   "sim": 0.0,
-   "duration": 8.9
+   "sim": 0.0
   },
   {
    "ayah": 3,
@@ -812,5 +822,6 @@
    "sim": 0.4,
    "duration": 11.27
   }
- ]
+ ],
+ "note": "ayahs 1+2 split: 052_001 = ayah 1 (sheikh + children), 052_002 = ayah 2 (sheikh + children); pinned in the silence between K1 and A2"
 }

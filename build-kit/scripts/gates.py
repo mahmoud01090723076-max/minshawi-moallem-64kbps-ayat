@@ -25,6 +25,18 @@ def probe(path):
                           "-of", "csv=p=0", path], capture_output=True, text=True).stdout.strip()
     return float(out)
 
+def ay_spans(ay):
+    """Timeline spans a file is cut from.  A file that joins two non-adjacent
+    chunks of the master (a split by reassembly) carries `segments`; every
+    other file is one contiguous span."""
+    segs = ay.get("segments")
+    return [tuple(x) for x in segs] if segs else [(ay["start"], ay["end"])]
+
+
+def ay_span_len(ay):
+    return sum(e - s for s, e in ay_spans(ay))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", required=True)
@@ -67,17 +79,27 @@ def main():
             # the master's ffprobe duration is an estimate: a stream copy of the
             # final file can end a couple of frames earlier
             tol = 0.15
-        if abs(d - (ay["end"] - ay["start"])) > tol:
-            fails.append("%s duration %.3f != %.3f" % (ay["file"], d, ay["end"] - ay["start"]))
-    span = man["range_end"] - man["range_start"]
+        if abs(d - ay_span_len(ay)) > tol:
+            fails.append("%s duration %.3f != %.3f" % (ay["file"], d, ay_span_len(ay)))
+    # a surah whose master carries no basmala borrows one from a neighbouring
+    # surah of the same recording: that audio is real output but lies outside
+    # the master's own span, so the sum gate has to count it
+    borrowed = sum(float(e.get("seconds", 0)) for e in (man.get("exceptions") or [])
+                   if e.get("kind") == "borrowed_basmala")
+    span = man["range_end"] - man["range_start"] + borrowed
+    if borrowed:
+        print("borrowed basmala: %.2f s added to the master span" % borrowed)
     # 128k is a stream copy: one mp3 frame of tolerance is documented, and the
     # tiled cut can add one more frame of slack
     if man.get("bitrate") == "128k":
         for ay in man["ayahs"]:
             d = probe(os.path.join(a.build, ay["file"]))
+            # a file joined from two chunks has two extra frame-aligned edges,
+            # so a reassembled file may sit one more frame per extra edge away
             ftol = 0.15 if ay is man["ayahs"][-1] else 0.07
-            if d < (ay["end"] - ay["start"]) - ftol or d > (ay["end"] - ay["start"]) + ftol:
-                fails.append("%s 128k duration %.3f outside frame tolerance of %.3f" % (ay["file"], d, ay["end"] - ay["start"]))
+            ftol += 2 * (len(ay.get("segments") or [1]) - 1) * (1152.0 / 44100.0)
+            if d < ay_span_len(ay) - ftol or d > ay_span_len(ay) + ftol:
+                fails.append("%s 128k duration %.3f outside frame tolerance of %.3f" % (ay["file"], d, ay_span_len(ay)))
     print("duration gate: %d files, sum %.3f vs range %.3f" % (len(man["ayahs"]), total, span))
     sum_tol = 0.1 if man.get("bitrate") == "128k" else 0.05
     if abs(total - span) > sum_tol:
@@ -102,7 +124,7 @@ def main():
         cov = set()
         for u_ in units:
             s_, e_, c_ = u_[0], u_[1], u_[2]
-            if min(e_, ay["end"]) - max(s_, ay["start"]) > 0.15:
+            if any(min(e_, e) - max(s_, s) > 0.15 for s, e in ay_spans(ay)):
                 cov.add(c_)
         if cov != {1, 2}:
             # a one- or two-word verse has no room for a repeat: accept it on
@@ -111,7 +133,7 @@ def main():
                 short.append(ay["file"])
                 continue
             bad.append((ay["file"], sorted(cov)))
-        elif (ay["end"] - ay["start"]) < 3.0:
+        elif ay_span_len(ay) < 3.0:
             short.append(ay["file"])
     if not units:
         print("coverage gate: units.json missing, run build.py first")

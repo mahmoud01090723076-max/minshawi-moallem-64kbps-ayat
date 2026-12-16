@@ -19,3 +19,4 @@ boundary,time,level_db,silence_s,status,note
 18,186.49,-39.3,0.34,PASS,
 19,199.57,-41.5,0.38,PASS,
 20,217.5,-43.9,0.3,PASS,
+21,224.75,-49.0,0.6,PASS,PINNED split of ayahs 20+21 (A20 -> A21)

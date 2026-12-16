@@ -2,12 +2,6 @@
  "surah": 20,
  "ayah_count": 135,
  "bitrate": "64k",
- "merge_blocks": [
-  [
-   1,
-   2
-  ]
- ],
  "channels": 1,
  "sample_rate": 44100,
  "source": "/home/sandbox/work/src/020.mp3",
@@ -31,17 +25,37 @@
    "ayah": 1,
    "file": "020_001.mp3",
    "start": 7.25,
-   "end": 25.04,
-   "duration": 17.79,
-   "sim": 0.5,
+   "end": 9.6,
+   "duration": 2.35,
    "sheikh": [
     7.38,
+    8.35
+   ],
+   "kids": [
+    8.72,
+    9.45
+   ],
+   "content": "ayah 1 (طه): sheikh + children repeat",
+   "pinned_boundary": {
+    "time": 9.6,
+    "reason": "verse 1 is taught A1 K1 (sheikh طه 7.38-8.35, children طه 8.72-9.45) and verse 2 «ما أنزلنا» starts 9.73; the merged unit 7.38-17.07 hid the K1 boundary. cut pinned in the verified silence 9.47-9.72 (-41.4 dB)"
+   }
+  },
+  {
+   "ayah": 2,
+   "file": "020_002.mp3",
+   "start": 9.6,
+   "end": 25.04,
+   "duration": 15.44,
+   "sheikh": [
+    9.73,
     17.07
    ],
    "kids": [
-    17.5,
+    17.82,
     24.88
-   ]
+   ],
+   "sim": 0.5
   },
   {
    "ayah": 3,
@@ -2171,5 +2185,8 @@
     2947.46
    ]
   }
- ]
+ ],
+ "ayah_count_real": 135,
+ "files_expected": 136,
+ "note": "ayahs 1+2 split: 020_001 = ayah 1 (sheikh + children), 020_002 = ayah 2 (sheikh + children); pinned in the silence between K1 and A2"
 }
