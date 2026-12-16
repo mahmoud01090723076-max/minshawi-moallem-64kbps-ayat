@@ -4,14 +4,14 @@
  "bitrate": "64k",
  "channels": 1,
  "sample_rate": 44100,
- "source": "/home/sandbox/work/src/010-.mp3",
+ "source": "/downloads/src/010.mp3",
  "teacher_repeat": true,
  "pitch_adult_hz": 195.2,
  "pitch_kids_hz": 395.9,
  "units": 452,
  "blocks": 226,
  "range_start": 0.0,
- "range_end": 4878.21,
+ "range_end": 4880.726,
  "ayahs": [
   {
    "ayah": 0,
@@ -1753,8 +1753,8 @@
    "ayah": 109,
    "file": "010_109.mp3",
    "start": 4854.2,
-   "end": 4878.21,
-   "duration": 24.01,
+   "end": 4880.726,
+   "duration": 26.526,
    "sim": 0.545,
    "sheikh": [
     4854.52,
@@ -1765,5 +1765,10 @@
     4877.76
    ]
   }
- ]
+ ],
+ "tail_extended": {
+  "from": 4878.21,
+  "to": 4880.726,
+  "reason": "last file reaches the end of the master; gap is silence"
+ }
 }

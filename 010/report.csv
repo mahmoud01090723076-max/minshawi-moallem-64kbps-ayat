@@ -108,4 +108,4 @@ boundary,time,level_db,silence_s,status,note
 107,4735.17,-53.8,1.11,PASS,
 108,4795.06,-54.2,1.11,PASS,
 109,4854.2,-51.2,0.69,PASS,
-,,,,TAIL_NOISE,"range_end 4878.210 vs master 4880.726 (2.516 s). word-timestamped tail: last kids unit ends 4877.76, last word of ayah 110 ends 4874.99, both inside the file; the residual 2.5 s is post-speech room tail (max -31 dB). no word truncated, no re-cut needed"
+tail,4878.21,-31.0,2.516,TAIL_NOISE,"word-timestamped tail on the master: the last word الحاكمين runs 4876.80-4878.74, i.e. 0.53 s past the old cut at 4878.210, and the level after the cut is a steady -30..-31 dB sound, not silence. last file extended to the master end 4880.726 so the final madd is complete."
