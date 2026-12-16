@@ -333,6 +333,15 @@ def main():
 
     body = blocks[start_block:]
     al = align_blocks(body, texts_n)
+    # a block whose transcript came back empty cannot be judged by text; the DP
+    # still places it, but the build says so instead of hiding it
+    empty = [i for i, b in enumerate(body) if len(b["tok"]) == 0]
+    if empty:
+        print("NEEDS_MAP: %d block(s) with an empty transcript at %s" % (
+            len(empty), [round(body[i]["start"], 1) for i in empty]))
+        for a_ in al:
+            if any(i in a_["blocks"] for i in empty):
+                a_["needs_map"] = True
     print("aligned %d blocks to %d verses; min sim %.2f" %
           (len(body), len(texts_n), min(a["sim"] for a in al)))
 
@@ -403,6 +412,8 @@ def main():
         else:
             g = groups[e["ayah"] - 1]
             rec["sim"] = g["sim"]
+            if g.get("needs_map"):
+                rec["needs_map"] = True
             rec["sheikh"] = [round(g["adult_start"], 2), round(g["adult_end"], 2)]
             if g["kids_start"]:
                 rec["kids"] = [round(g["kids_start"], 2), round(g["kids_end"], 2)]
