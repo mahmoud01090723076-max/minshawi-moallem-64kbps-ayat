@@ -109,6 +109,53 @@ def transcribe_units(wav16, units, cache, model_name="small"):
     return [done[i] for i in range(len(units))]
 
 
+_WORD_MODEL = None
+
+
+def _model():
+    global _WORD_MODEL
+    if _WORD_MODEL is None:
+        from faster_whisper import WhisperModel
+        _WORD_MODEL = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=1)
+    return _WORD_MODEL
+
+
+def word_times(wav16, s, e):
+    a = max(0.0, s - 0.1)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.3f" % a, "-to", "%.3f" % (e + 0.1),
+                    "-i", wav16, "-f", "wav", "/tmp/_wt.wav"], check=True)
+    sgs, _ = _model().transcribe("/tmp/_wt.wav", language="ar", beam_size=1, temperature=0,
+                                 word_timestamps=True, vad_filter=False,
+                                 condition_on_previous_text=False)
+    out = []
+    for sg in sgs:
+        for w in sg.words:
+            out.append((w.word.strip(), a + w.start, a + w.end))
+    return out
+
+
+def internal_cut(wav16, unit_start, unit_end, next_tokens):
+    """The sheikh sometimes runs the tail of one verse straight into the head of
+    the next inside a single unit.  Find where the next verse's first word
+    starts, from word timestamps, and return a cut just before it."""
+    if not next_tokens:
+        return None
+    words = word_times(wav16, unit_start, unit_end)
+    if len(words) < 3:
+        return None
+    toks = []
+    for w, a, b in words:
+        n = normalize(w)
+        toks.append(n[0] if n else "")
+    first = next_tokens[0]
+    for i in range(1, len(toks)):
+        if toks[i] and (toks[i] == first or first in toks[i]):
+            t = words[i][1] - 0.06
+            if unit_start + 0.25 < t < unit_end - 0.25:
+                return t
+    return None
+
+
 def group_units(units, asr):
     """Turn the alternating A/K unit list into teaching blocks.
 
@@ -320,8 +367,9 @@ def main():
     lead = []
     for idx in range(min(2, len(blocks))):
         toks = normalize(blocks[idx]["text"])
+        hits = sum(1 for w in BASMALA_TOKENS if w in toks[:5])
         is_bas = (sim(toks, BASMALA_TOKENS) > 0.6 or toks[:3] == BASMALA_TOKENS[:3]
-                  or toks[:2] == ["بسم", "الله"])
+                  or toks[:2] == ["بسم", "الله"] or hits >= 2)
         is_ist = sum(1 for w in ISTIADHA_HINT if w in toks) >= 2
         if is_bas and args.surah != 1:
             lead.append((idx, "basmala"))
@@ -369,7 +417,23 @@ def main():
 
     for g in groups:
         ke = [units[body[b]["kids"][-1]][1] for b in g["body_blocks"] if body[b]["kids"]]
-        g["cut_from"] = max(ke) if ke else g["end"]
+        # a trailing sheikh unit after the children's repeat (pattern A K A) is
+        # part of this verse: the cut must fall after it, not after the repeat
+        ae = [units[body[b]["adult"][-1]][1] for b in g["body_blocks"]]
+        ke = ke + ae
+        g["cut_from"] = (max(ke) - 0.08) if ke else g["end"]
+    # a block that runs into the next verse needs a cut inside the unit
+    forced = {}
+    for i, g in enumerate(groups):
+        if i + 1 >= len(groups):
+            continue
+        lb = body[g["body_blocks"][-1]]
+        nv = groups[i + 1]["verse"]
+        t = internal_cut(wav16, lb["start"], lb["end"], texts_n[nv - 1])
+        if t:
+            forced[i] = t
+            print("internal cut for verse %d at %.2f (block %.2f-%.2f)" % (g["verse"], t, lb["start"], lb["end"]))
+
     # boundaries: one cut after every group, in order
     seq_groups = []
     if lead and args.surah not in (1, 9):
@@ -381,7 +445,11 @@ def main():
     seq_groups += groups
     bounds = []
     for i in range(len(seq_groups) - 1):
-        t, lvl = boundary_between(db, seq_groups[i]["cut_from"] + 0.05, seq_groups[i + 1]["start"] + 0.05)
+        if (i - (1 if (lead and args.surah not in (1, 9)) else 0)) in forced:
+            t = forced[i - (1 if (lead and args.surah not in (1, 9)) else 0)]
+            lvl = float(db[min(len(db) - 1, int(t / 0.010))])
+        else:
+            t, lvl = boundary_between(db, seq_groups[i]["cut_from"] + 0.05, seq_groups[i + 1]["start"] + 0.05)
         bounds.append((t, lvl))
     last_end = min(duration, seq_groups[-1]["end"] + 0.45)
 
