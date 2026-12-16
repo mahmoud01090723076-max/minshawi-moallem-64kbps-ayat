@@ -11,7 +11,7 @@
  "units": 244,
  "blocks": 122,
  "range_start": 0.0,
- "range_end": 1865.592,
+ "range_end": 1865.665,
  "ayahs": [
   {
    "ayah": 0,
@@ -858,8 +858,8 @@
    "ayah": 53,
    "file": "042_053.mp3",
    "start": 1841.6,
-   "end": 1865.592,
-   "duration": 23.992,
+   "end": 1865.665,
+   "duration": 24.065,
    "sim": 0.867,
    "sheikh": [
     1841.79,
