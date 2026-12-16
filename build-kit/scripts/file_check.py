@@ -61,6 +61,16 @@ for i, ay in enumerate(man["ayahs"]):
     txt = transcribe_file(os.path.join(a.build, ay["file"]), 1)
     if len(normalize(txt)) < 2:
         txt = transcribe_file(os.path.join(a.build, ay["file"]), 5)
+    if len(normalize(txt)) < 2:
+        # last resort: judge the tail of the file on its own
+        d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                  "-of", "csv=p=0", os.path.join(a.build, ay["file"])],
+                                 capture_output=True, text=True).stdout.strip())
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.2f" % max(0, d - 8), "-i",
+                        os.path.join(a.build, ay["file"]), "-f", "wav", "/tmp/_ft.wav"], check=True)
+        sgs, _ = model.transcribe("/tmp/_ft.wav", language="ar", beam_size=5, temperature=0,
+                                  vad_filter=False, condition_on_previous_text=False)
+        txt = " ".join(x.text.strip() for x in sgs)
     f.write(json.dumps({"k": ckey(ay), "f": ay["file"], "text": txt}, ensure_ascii=False) + "\n"); f.flush()
     done[ckey(ay)] = txt
 f.close()
@@ -70,8 +80,19 @@ for ay in man["ayahs"]:
     if txt is None: continue
     t = normalize(txt)
     exp = base if ay["ayah"] == 0 else vn[ay["ayah"] - 1]
-    st = csim(t[:5], exp[:4]); en = csim(t[-5:], exp[-4:])
+    st = csim(t[:5], exp[:4])
+    # whisper often appends hallucinations after the verse: look for the verse's
+    # closing words anywhere in the transcript, not only at its very end
+    L = min(4, len(exp))
+    en, at = 0.0, None
+    for j in range(0, max(1, len(t) - L + 1)):
+        sc = csim(t[j:j + L], exp[-L:])
+        if sc > en:
+            en, at = sc, j
+    tail_extra = en > 0.45 and at is not None and (at + L) < len(t)
     ok = st > 0.45 and en > 0.45
+    if ok and tail_extra:
+        print("ASR_TAIL_EXTRA %s v%d: verse closes at token %d of %d" % (ay["file"], ay["ayah"], at + L, len(t)))
     dur = ay["end"] - ay["start"]
     if not ok and dur < 3.5 and len(t) < 3:
         ok = True
