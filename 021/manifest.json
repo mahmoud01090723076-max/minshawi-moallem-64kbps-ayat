@@ -537,8 +537,8 @@
    "ayah": 33,
    "file": "021_033.mp3",
    "start": 875.29,
-   "end": 898.73,
-   "duration": 23.44,
+   "end": 902.05,
+   "duration": 26.76,
    "sim": 0.818,
    "sheikh": [
     875.31,
@@ -547,14 +547,18 @@
    "kids": [
     896.69,
     898.62
-   ]
+   ],
+   "pinned_boundary": {
+    "time": 902.05,
+    "reason": "file 34 was starting with the children repeat of verse 33 (فلك يسبحون); the repeat ends ~901.9 and verse 34 «وما جعلنا لبشر» starts 902.12; pinned in the verified silence 901.76-902.15 (-36.2 dB)"
+   }
   },
   {
    "ayah": 34,
    "file": "021_034.mp3",
-   "start": 898.73,
+   "start": 902.05,
    "end": 925.45,
-   "duration": 26.72,
+   "duration": 23.4,
    "sim": 0.476,
    "sheikh": [
     898.76,
@@ -563,7 +567,12 @@
    "kids": [
     920.64,
     925.24
-   ]
+   ],
+   "pinned_boundary": {
+    "time": 902.05,
+    "reason": "file 34 was starting with the children repeat of verse 33 (فلك يسبحون); the repeat ends ~901.9 and verse 34 «وما جعلنا لبشر» starts 902.12; pinned in the verified silence 901.76-902.15 (-36.2 dB)",
+    "side": "start"
+   }
   },
   {
    "ayah": 35,
@@ -1815,5 +1824,13 @@
   }
  ],
  "total_duration": 3140.754,
- "tail_fix": "last file re-cut from the master end (was ending at last unit end + 0.45 s)"
+ "tail_fix": "last file re-cut from the master end (was ending at last unit end + 0.45 s)",
+ "explicit_map": [
+  {
+   "ayah": 33,
+   "file": "021_033.mp3",
+   "pinned_at": 902.05,
+   "reason": "file 34 was starting with the children repeat of verse 33 (فلك يسبحون); the repeat ends ~901.9 and verse 34 «وما جعلنا لبشر» starts 902.12; pinned in the verified silence 901.76-902.15 (-36.2 dB)"
+  }
+ ]
 }
