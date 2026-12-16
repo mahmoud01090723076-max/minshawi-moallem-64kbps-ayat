@@ -101,6 +101,13 @@ def transcribe_units(wav16, units, cache, model_name="small"):
                                        word_timestamps=False, vad_filter=False,
                                        condition_on_previous_text=False)
             txt = " ".join(x.text.strip() for x in segs).strip()
+            if len(normalize(txt)) < 2:
+                # a unit with no usable transcript breaks the alignment: read it
+                # again with a wider beam before giving up on it
+                segs, _ = model.transcribe("/tmp/_u.wav", language="ar", beam_size=5, temperature=0,
+                                           word_timestamps=False, vad_filter=False,
+                                           condition_on_previous_text=False)
+                txt = " ".join(x.text.strip() for x in segs).strip()
             r = dict(i=i, start=s, end=e, cls=c, text=txt)
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
             f.flush()
@@ -168,7 +175,7 @@ def group_units(units, asr):
         if units[i][2] != 1:
             # a children unit that opens the list (or follows another children
             # unit) belongs to the repeat of the block before it
-            if blocks and not blocks[-1]["kids"]:
+            if blocks:
                 blocks[-1]["kids"].append(i)
                 blocks[-1]["end"] = units[i][1]
             i += 1
@@ -182,6 +189,14 @@ def group_units(units, asr):
         k = j + 1
         if k < len(units) and units[k][2] == 2:
             kids.append(k)
+        # an "adult" unit with no transcript that follows a repeat is almost
+        # always the tail of that repeat misclassified by pitch: keep it with
+        # the previous block instead of opening a phantom verse
+        if len(adult) == 1 and not kids and blocks and len(asr[adult[0]]["text"].split()) < 2:
+            blocks[-1]["kids"].append(adult[0])
+            blocks[-1]["end"] = units[adult[0]][1]
+            i = j + 1
+            continue
         blocks.append(dict(adult=adult, kids=kids, start=units[i][0],
                            end=units[kids[-1]][1] if kids else units[adult[-1]][1]))
         i = j + 1
@@ -253,16 +268,16 @@ def boundary_between(db, t_left, t_right):
     the search then walks back in 150 ms steps before giving up and returning
     the quietest frame for text review.
     """
-    for back in (0.0, 0.15, 0.35, 0.75, 1.5):
+    for back in (0.0, 0.15, 0.35):
         for thr in (-35.0, -32.0):
             r = _cut_in(db, t_left - back, t_right, thr)
             if r is not None:
                 return r
     for thr in (-35.0, -32.0):
-        r = _cut_widest(db, t_left - 1.5, t_right + 1.0, thr)
+        r = _cut_widest(db, t_left - 0.35, t_right + 1.0, thr)
         if r is not None:
             return r
-    i0 = max(0, int(np.ceil((t_left - 1.5) / 0.010)))
+    i0 = max(0, int(np.ceil((t_left - 0.35) / 0.010)))
     i1 = min(len(db), int(np.floor((t_right + 0.2) / 0.010)))
     if i1 <= i0:
         t = (t_left + t_right) / 2
