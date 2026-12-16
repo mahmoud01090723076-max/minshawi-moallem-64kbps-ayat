@@ -1,0 +1,13 @@
+boundary,time,level_db,silence_s,status,note
+1,7.17,-47.8,0.4,PASS,
+2,54.99,-42.1,0.27,PASS,
+3,84.47,-48.8,0.27,PASS,
+4,104.55,-49.2,0.29,PASS,
+5,154.34,-46.5,0.18,PASS,
+6,182.16,-49.4,0.32,PASS,
+7,214.18,-50.3,0.23,PASS,
+8,257.85,-44.7,0.26,PASS,
+9,299.01,-49.5,0.35,PASS,
+10,338.48,-44.5,0.27,PASS,
+11,399.85,-51.0,0.4,PASS,
+7,214.18,-50.3,0.23,ASR_ARTIFACT,063_007 v7: first-pass ASR emitted a digit loop; re-run beam=5 with temp fallback gives the full verse (start=0.83 end=0.85) - words complete both sides
