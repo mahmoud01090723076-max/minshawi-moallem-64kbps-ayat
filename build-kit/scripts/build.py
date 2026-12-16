@@ -150,14 +150,14 @@ def align_blocks(blocks, texts, min_cov=0.25):
     dp[0][0] = 0.0
     for c in range(1, C + 1):
         for v in range(1, V + 1):
-            for k in range(1, 4):
+            for k in range(1, 6):
                 if c - k < 0 or dp[c - k][v - 1] >= INF:
                     continue
                 toks = []
                 for x in range(c - k, c):
                     toks += blocks[x]["tok"]
                 s = sim(toks, texts[v - 1])
-                cost = dp[c - k][v - 1] + (1.0 - s) + 0.02 * (k - 1)
+                cost = dp[c - k][v - 1] + (1.0 - s) + 0.01 * (k - 1)
                 if cost < dp[c][v]:
                     dp[c][v] = cost
                     back[c][v] = (k, s)
