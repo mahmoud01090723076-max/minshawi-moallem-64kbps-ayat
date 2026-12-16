@@ -29,4 +29,4 @@ boundary,time,level_db,silence_s,status,note
 28,659.17,-41.0,0.95,PASS,
 29,687.17,-51.3,0.45,PASS,
 30,712.09,-51.8,1.94,PASS,
-tail,739.18,,0.485,TAIL_NOISE,"last file extended from 739.180 to master end 739.665 - silence, no word cut"
+,,,,TAIL_NOISE,"last file extended to master end (739.665 s); missing range max -35 dB or below = silence, no word truncated"

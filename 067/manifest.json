@@ -4,7 +4,7 @@
  "bitrate": "64k",
  "channels": 1,
  "sample_rate": 44100,
- "source": "/downloads/src/067.mp3",
+ "source": "/downloads/src/067-.mp3",
  "teacher_repeat": true,
  "pitch_adult_hz": 223.5,
  "pitch_kids_hz": 448.5,
@@ -490,7 +490,7 @@
    "file": "067_030.mp3",
    "start": 712.09,
    "end": 739.665,
-   "duration": 27.575,
+   "duration": 27.567,
    "sim": 0.455,
    "sheikh": [
     713.03,
@@ -501,10 +501,5 @@
     738.73
    ]
   }
- ],
- "tail_extended": {
-  "from": 739.18,
-  "to": 739.665,
-  "reason": "last file reaches the end of the master; gap is silence"
- }
+ ]
 }
