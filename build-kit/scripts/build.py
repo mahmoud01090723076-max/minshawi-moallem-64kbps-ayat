@@ -97,7 +97,7 @@ def transcribe_units(wav16, units, cache, model_name="small"):
         model = WhisperModel(model_name, device="cpu", compute_type="int8", cpu_threads=1)
         f = open(cache, "a")
         for i in todo:
-            s, e, c = units[i]
+            s, e, c = units[i][0], units[i][1], units[i][2]
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(max(0, s - 0.15)),
                             "-to", str(e + 0.15), "-i", wav16, "-f", "wav", "/tmp/_u.wav"], check=True)
             segs, _ = model.transcribe("/tmp/_u.wav", language="ar", beam_size=1, temperature=0,
