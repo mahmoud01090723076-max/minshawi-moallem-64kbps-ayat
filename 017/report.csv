@@ -110,4 +110,3 @@ boundary,time,level_db,silence_s,status,note
 109,3389.47,-43.1,0.41,PASS,
 110,3404.24,-38.0,0.09,PASS,
 111,3445.73,-35.7,0.03,PASS,
-# manual_verification: 017_047 and 017_051 are long verses (>40 s) where whisper emits numbers on the children's repeat; the sheikh's half transcribed at beam 5 carries the verse correctly (v47 "نحن أعلم بما يستمعون به إذ يستمعون إليك وإذ هم نجوى", v51 "أو خلقا مما يكبر في صدوركم فسيقولون من يعيدنا قل الذي فطركم أول مرة"). Files verified complete; flagged only by ASR artifacts.

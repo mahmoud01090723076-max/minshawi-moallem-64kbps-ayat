@@ -11,7 +11,7 @@
  "units": 368,
  "blocks": 184,
  "range_start": 0.0,
- "range_end": 3494.24,
+ "range_end": 3494.6,
  "ayahs": [
   {
    "ayah": 0,
@@ -621,7 +621,6 @@
    "end": 1183.16,
    "duration": 13.51,
    "sim": 0.714,
-   "needs_map": true,
    "sheikh": [
     1169.82,
     1176.2
@@ -1295,7 +1294,6 @@
    "end": 2475.83,
    "duration": 28.21,
    "sim": 0.667,
-   "needs_map": true,
    "sheikh": [
     2447.8,
     2461.58
@@ -1488,7 +1486,6 @@
    "end": 2794.77,
    "duration": 27.19,
    "sim": 0.917,
-   "needs_map": true,
    "sheikh": [
     2767.71,
     2780.94
@@ -1790,8 +1787,8 @@
    "ayah": 111,
    "file": "017_111.mp3",
    "start": 3445.73,
-   "end": 3494.24,
-   "duration": 48.51,
+   "end": 3494.6,
+   "duration": 48.87,
    "sim": 0.766,
    "sheikh": [
     3446.42,
