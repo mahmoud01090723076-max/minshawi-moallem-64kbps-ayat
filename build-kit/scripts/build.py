@@ -201,12 +201,12 @@ def boundary_between(db, t_left, t_right):
     the search then walks back in 150 ms steps before giving up and returning
     the quietest frame for text review.
     """
-    for back in (0.0, 0.15, 0.35):
+    for back in (0.0, 0.15, 0.35, 0.75, 1.5):
         for thr in (-35.0, -32.0):
             r = _cut_in(db, t_left - back, t_right, thr)
             if r is not None:
                 return r
-    i0 = max(0, int(np.ceil((t_left - 0.35) / 0.010)))
+    i0 = max(0, int(np.ceil((t_left - 1.5) / 0.010)))
     i1 = min(len(db), int(np.floor((t_right + 0.2) / 0.010)))
     if i1 <= i0:
         t = (t_left + t_right) / 2
