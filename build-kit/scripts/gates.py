@@ -13,7 +13,7 @@
                        the master: tail must end with the verse's last two words
                        and must not carry the next verse's first word.
 """
-import argparse, csv, json, os, subprocess, sys
+import argparse, csv, fcntl, json, os, subprocess, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -35,6 +35,13 @@ def main():
     ap.add_argument("--skip-slow", action="store_true")
     ap.add_argument("--model", default="small")
     a = ap.parse_args()
+    lock_path = os.path.join(a.build, ".gate.lock")
+    lock_fh = open(lock_path, "w")
+    try:
+        fcntl.flock(lock_fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print("another gates.py run holds %s - whisper needs ~750 MB and the box has 2 GB" % lock_path)
+        sys.exit(3)
     man = json.load(open(os.path.join(a.build, "manifest.json")))
     s = man["surah"]
     verses = json.load(open(a.text))[str(s)]["ayahs"]

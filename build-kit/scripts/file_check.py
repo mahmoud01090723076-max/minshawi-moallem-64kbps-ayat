@@ -64,6 +64,12 @@ try:
     txt = transcribe_file(os.path.join(a.build, ay["file"]), 1)
     if len(normalize(txt)) < 2:
         txt = transcribe_file(os.path.join(a.build, ay["file"]), 5)
+    if len(normalize(txt)) < 2 or len(normalize(txt)) < 6:
+        # numbers and hallucinations from the children's repeat: re-read the
+        # whole file at beam 5 before judging anything
+        t5 = transcribe_file(os.path.join(a.build, ay["file"]), 5)
+        if len(normalize(t5)) > len(normalize(txt)):
+            txt = t5
     if len(normalize(txt)) < 2:
         # last resort: judge the tail of the file on its own
         d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
@@ -95,6 +101,27 @@ for ay in man["ayahs"]:
         sc = csim(t[j:j + L], exp[-L:])
         if sc > en:
             en, at = sc, j
+    if 0.35 < en < 0.55:
+        # grey zone: usually the last slice of a long file is the children's
+        # repeat; re-read the file's tail on its own before judging
+        d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                  "-of", "csv=p=0", os.path.join(a.build, ay["file"])],
+                                 capture_output=True, text=True).stdout.strip())
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.2f" % max(0, d - 12), "-i",
+                        os.path.join(a.build, ay["file"]), "-f", "wav", "/tmp/_fg.wav"], check=True)
+        sgs, _ = model.transcribe("/tmp/_fg.wav", language="ar", beam_size=5, temperature=0,
+                                  vad_filter=False, condition_on_previous_text=False)
+        gt = normalize(" ".join(x.text.strip() for x in sgs))
+        if gt:
+            gg = 0.0
+            for j in range(0, max(1, len(gt) - L + 1)):
+                sc = csim(gt[j:j + L], exp[-L:])
+                if sc > gg:
+                    gg = sc
+            if gg > en:
+                en = gg
+                print("TAIL_RETRY %s v%d: tail re-read at beam 5, end similarity %.2f"
+                      % (ay["file"], ay["ayah"], gg))
     tail_extra = en > 0.45 and at is not None and (at + L) < len(t)
     ok = st > 0.45 and en > 0.45
     if ok and tail_extra:
@@ -107,6 +134,21 @@ for ay in man["ayahs"]:
         ok = True
         print("ASR_ARTIFACT %s v%d: verse is %d token(s); accepted on coverage and durations"
               % (ay["file"], ay["ayah"], len(exp)))
+    if not ok:
+        t5 = transcribe_file(os.path.join(a.build, ay["file"]), 5)
+        n5 = normalize(t5)
+        if len(n5) >= 4:
+            st5 = csim(n5[:5], exp[:4])
+            L5 = min(4, len(exp)); en5 = 0.0
+            for j in range(0, max(1, len(n5) - L5 + 1)):
+                sc = csim(n5[j:j + L5], exp[-L5:])
+                if sc > en5:
+                    en5 = sc
+            if st5 > 0.45 and en5 > 0.45:
+                t = n5; st = st5; en = en5
+                ok = True
+                print("BEAM5_RETRY %s v%d: pass at beam 5 (start %.2f end %.2f)"
+                      % (ay["file"], ay["ayah"], st5, en5))
     if not ok and len(t) < 4:
         # the children's repeat often makes whisper emit numbers: judge the
         # sheikh's part instead, which carries the whole verse
