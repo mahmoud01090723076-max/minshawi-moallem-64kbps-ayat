@@ -4,14 +4,14 @@
  "bitrate": "64k",
  "channels": 1,
  "sample_rate": 44100,
- "source": "/tmp/src/113-.mp3",
+ "source": "/downloads/src/113.mp3",
  "teacher_repeat": true,
  "pitch_adult_hz": 185.1,
  "pitch_kids_hz": 372.0,
  "units": 12,
  "blocks": 6,
  "range_start": 0.0,
- "range_end": 55.37,
+ "range_end": 56.276,
  "ayahs": [
   {
    "ayah": 0,
@@ -89,8 +89,8 @@
    "ayah": 5,
    "file": "113_005.mp3",
    "start": 45.21,
-   "end": 55.37,
-   "duration": 10.16,
+   "end": 56.276,
+   "duration": 11.066,
    "sim": 1.0,
    "sheikh": [
     45.32,
@@ -101,5 +101,11 @@
     54.92
    ]
   }
- ]
+ ],
+ "tail_extended": {
+  "from": 55.37,
+  "to": 56.276,
+  "reason": "last file reaches the end of the master; gap is silence"
+ },
+ "units_source": "regenerated during the audit: segment.py on the master (uploaded folder had no units.json)"
 }
