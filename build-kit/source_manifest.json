@@ -1059,7 +1059,24 @@
    "md5": "432971db4cfd0e00bf57b1e81b380114",
    "url": "https://archive.org/download/086VideoMushafTeacherQuranByAlminshawiByRepeatKidsSoratNumber/086-video%20%20mushaf%20%20teacher%20quran%20by%20alminshawi%20by%20repeat%20kids%20sorat__number_.mp4",
    "why": "نفس التسجيل (اتأكد بمقارنة 087 فيديو مع 087 mp3: نفس التسجيل بإزاحة ١٫١ ث)",
-   "extract": "ffmpeg -i <mp4> -vn -ac 2 -ar 44100 -c:a pcm_s16le 086.wav ثم قص على 128k من الـwav"
+   "extract": "ffmpeg -i <mp4> -vn -ac 2 -ar 44100 -c:a pcm_s16le 086.wav ثم قص على 128k من الـwav",
+   "verified_at": "2026-12-16",
+   "verified_by": "task agent 086",
+   "verification": {
+    "mp4_md5_matches_manifest": true,
+    "same_recording": "087 video vs 087 mp3 (main item): best offset +1.146 s, normalized cross-correlation 0.948 over the full overlap -> the video collection is the same recording as the mp3 item",
+    "content": "ASR of the extracted audio: basmala + 17 ayat of At-Tariq in order, each recited by the sheikh then repeated by the children"
+   },
+   "master": {
+    "file": "/downloads/src/086.mp3",
+    "built_from": "/downloads/src/086.wav (ffmpeg -vn -ac 2 -ar 44100 -c:a pcm_s16le from the mp4)",
+    "encode": "libmp3lame 128k CBR stereo 44100, -write_xing 0",
+    "size": 3091447,
+    "md5": "3ce3bbfa2ca8b72fe63c1fc2285debe6",
+    "duration": 193.2016,
+    "why_no_xing": "with a Xing/LAME header a stream copy of the master's tail loses ~80 ms and the 128k sum misses the range gate by 0.074 s; without the header every 128k file copies whole frames and the 18 files tile the master (sum 193.202 vs 193.160 = +0.042, the range being floored to the 10 ms frame grid). The tail after 191.2 s is digital silence, so nothing is lost.",
+    "cut_fix": "the pitch classifier stretched the verse-6 children unit to 79.40 s, 0.9 s into the sheikh's first word of verse 7; the unit was corrected to 78.60 s so the cut lands in the real silence at 78.91 s (-40.2 dB, 0.25 s)"
+   }
   }
  }
 }
