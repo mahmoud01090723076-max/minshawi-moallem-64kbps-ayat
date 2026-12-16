@@ -74,3 +74,5 @@ boundary,time,level_db,silence_s,status,note
 73,2611.67,-51.3,0.33,PASS,
 74,2658.39,-51.4,0.27,PASS,
 75,2692.39,-50.2,0.39,PASS,
+NOTE,,,,NEEDS_MAP,
+NOTE,,,,NEEDS_MAP,"NEEDS_MAP documented: verses 11 and 38 had a block whose transcript came back empty (2 blocks at 551.6 s and 1460.9 s). No internal cut was made; the file boundaries come from the silence search and the mandatory text gate passed 76/76 files with 0 flags, so both verses carry their own text at both ends."
