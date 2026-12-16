@@ -90,6 +90,10 @@ def main():
     up = os.path.join(a.build, "units.json")
     if os.path.exists(up):
         units = json.load(open(up))["units"]
+        # units carry a mean-pitch field in newer builds (4 fields) and not in
+        # older ones: normalise to (start, end, class) so no unpacking site can
+        # fall over on the extra column
+        units = [list(u)[:3] for u in units]
     bad = []
     short = []
     for ay in ([] if a.skip_slow else man["ayahs"]):
