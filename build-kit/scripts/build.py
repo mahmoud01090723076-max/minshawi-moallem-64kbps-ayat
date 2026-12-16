@@ -206,6 +206,10 @@ def boundary_between(db, t_left, t_right):
             r = _cut_in(db, t_left - back, t_right, thr)
             if r is not None:
                 return r
+    for thr in (-35.0, -32.0):
+        r = _cut_widest(db, t_left - 1.5, t_right + 1.0, thr)
+        if r is not None:
+            return r
     i0 = max(0, int(np.ceil((t_left - 1.5) / 0.010)))
     i1 = min(len(db), int(np.floor((t_right + 0.2) / 0.010)))
     if i1 <= i0:
@@ -218,66 +222,30 @@ def boundary_between(db, t_left, t_right):
     return (i0 + j) * 0.010, float(seg[j])
 
 
-def _cut_in(db, t_left, t_right, thr):
+def _cut_widest(db, t_left, t_right, thr):
+    """Widest silence anywhere in the gap: the last resort when every window
+    after the children's unit is empty or loud."""
     i0 = max(0, int(np.ceil(t_left / 0.010)))
     i1 = min(len(db), int(np.floor(t_right / 0.010)))
     if i1 <= i0:
         return None
     seg = db[i0:i1]
     quiet = seg < thr
-    last = None
+    best = None
     i = 0
     while i < len(quiet):
         if quiet[i]:
             j0 = i
             while j0 < len(quiet) and quiet[j0]:
                 j0 += 1
-            if (j0 - i) >= 4:
-                last = (i, j0)
+            if (j0 - i) >= 4 and (best is None or (j0 - i) > (best[1] - best[0])):
+                best = (i, j0)
             i = j0
         else:
             i += 1
-    if last is None:
+    if best is None:
         return None
-    j = (last[0] + last[1]) // 2
-    return (i0 + j) * 0.010, float(seg[j])
-
-
-def speech_offset(db, t, direction, thr):
-    """Nearest frame below thr walking from time t."""
-    i = int(t / 0.010)
-    i = max(0, min(len(db) - 1, i))
-    if direction < 0:
-        while i > 0 and db[i] > thr:
-            i -= 1
-    else:
-        while i < len(db) - 1 and db[i] > thr:
-            i += 1
-    return i * 0.010
-
-
-def boundary_between(db, t_left, t_right):
-    """Cut in the middle of the widest silence between two teaching blocks.
-
-    The pitch classifier can stretch a children unit past its real end, so a
-    narrow window around the unit edges can land inside the next word.  Search
-    the whole gap between the two blocks instead, take the longest run of
-    frames below `thr`, and cut at its centre; fall back to the quietest frame
-    when nothing is below the threshold.
-    """
-    for thr in (-35.0, -32.0):
-        r = _cut_in(db, t_left, t_right, thr)
-        if r is not None:
-            return r
-    i0 = max(0, int(np.ceil(t_left / 0.010)))
-    i1 = min(len(db), int(np.floor(t_right / 0.010)))
-    if i1 <= i0:
-        t = (t_left + t_right) / 2
-        return t, float(db[min(len(db) - 1, int(t / 0.010))])
-    seg = db[i0:i1]
-    k = np.ones(3) / 3
-    sm = np.convolve(seg, k, mode="same")
-    j = int(np.argmin(sm))
+    j = (best[0] + best[1]) // 2
     return (i0 + j) * 0.010, float(seg[j])
 
 
@@ -288,21 +256,6 @@ def _cut_in(db, t_left, t_right, thr):
         return None
     seg = db[i0:i1]
     quiet = seg < thr
-    best = (0, 0, 0)   # length, start, end
-    i = 0
-    while i < len(quiet):
-        if quiet[i]:
-            j = i
-            while j < len(quiet) and quiet[j]:
-                j += 1
-            if (j - i) > best[0]:
-                best = (j - i, i, j)
-            i = j
-        else:
-            i += 1
-    # take the LAST qualifying silence, not the widest: the cut must fall after
-    # everything that belongs to the current verse, so a wider pause inside the
-    # verse (between the sheikh and the children) must never win
     last = None
     i = 0
     while i < len(quiet):
