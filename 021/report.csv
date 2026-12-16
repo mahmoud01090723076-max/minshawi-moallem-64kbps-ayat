@@ -37,7 +37,7 @@ boundary,time,level_db,silence_s,status,note
 36,955.75,-45.5,0.37,PASS,
 37,999.27,-32.5,0.0,PASS,
 38,1020.15,-46.9,0.36,PASS,
-39,1037.5,-48.9,0.34,PASS,
+39,1037.5,-48.9,0.34,PASS,"PASS_MAWSOUL_VERIFIED | file_check flagged 021_039 (start 0.89 end 0.32): tail-5s ASR of 021_039 = 'مهورين وراه يونسون' = the children's repeat of the same verse's last words (ولا هم ينصرون); head of 021_040 = 'بل تأتيهم بغتة' = verse 40 opening, no leak. Extra tokens = ASR_ARTIFACT of the children's tail."
 40,1071.7,-44.5,0.38,PASS,
 41,1099.66,-48.9,0.4,PASS,
 42,1130.41,-41.8,0.36,PASS,
