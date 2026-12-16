@@ -4,14 +4,14 @@
  "bitrate": "64k",
  "channels": 1,
  "sample_rate": 44100,
- "source": "/downloads/src/066-.mp3",
+ "source": "/downloads/src/066.mp3",
  "teacher_repeat": true,
  "pitch_adult_hz": 220.8,
  "pitch_kids_hz": 442.1,
  "units": 64,
  "blocks": 32,
  "range_start": 0.0,
- "range_end": 643.02,
+ "range_end": 643.77,
  "ayahs": [
   {
    "ayah": 0,
@@ -201,8 +201,8 @@
    "ayah": 12,
    "file": "066_012.mp3",
    "start": 597.58,
-   "end": 643.02,
-   "duration": 45.44,
+   "end": 643.77,
+   "duration": 46.19,
    "sim": 0.615,
    "sheikh": [
     597.66,
@@ -213,5 +213,10 @@
     642.57
    ]
   }
- ]
+ ],
+ "tail_extended": {
+  "from": 643.02,
+  "to": 643.77,
+  "reason": "last file reaches the end of the master; gap is silence"
+ }
 }

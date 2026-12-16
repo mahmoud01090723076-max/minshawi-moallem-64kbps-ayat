@@ -4,7 +4,7 @@
  "bitrate": "64k",
  "channels": 1,
  "sample_rate": 44100,
- "source": "/downloads/src/065-.mp3",
+ "source": "/downloads/src/065.mp3",
  "teacher_repeat": true,
  "pitch_adult_hz": 212.5,
  "pitch_kids_hz": 425.5,
