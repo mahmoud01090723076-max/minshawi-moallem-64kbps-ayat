@@ -4,7 +4,7 @@
  "bitrate": "64k",
  "channels": 1,
  "sample_rate": 44100,
- "source": "/tmp/src/110-.mp3",
+ "source": "/downloads/src/110.mp3",
  "teacher_repeat": true,
  "pitch_adult_hz": 178.6,
  "pitch_kids_hz": 363.5,
@@ -69,5 +69,6 @@
     59.11
    ]
   }
- ]
+ ],
+ "units_source": "regenerated during the audit: segment.py on the master (uploaded folder had no units.json)"
 }
