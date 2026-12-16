@@ -359,7 +359,7 @@ def main():
                            kids_start=units[bs[-1]["kids"][0]][0] if bs[-1]["kids"] else None,
                            kids_end=units[bs[-1]["kids"][-1]][1] if bs[-1]["kids"] else None,
                            blocks=[i + start_block for i in a["blocks"]],
-                           body_blocks=list(a["blocks"])))
+                           body_blocks=list(a["blocks"]), needs_map=a.get("needs_map")))
 
     for g in groups:
         ke = [units[body[b]["kids"][-1]][1] for b in g["body_blocks"] if body[b]["kids"]]
