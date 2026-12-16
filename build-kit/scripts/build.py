@@ -192,7 +192,7 @@ def speech_offset(db, t, direction, thr):
     return i * 0.010
 
 
-def boundary_between(db, t_left, t_right, thr=-35.0):
+def boundary_between(db, t_left, t_right):
     """Cut in the middle of the widest silence between two teaching blocks.
 
     The pitch classifier can stretch a children unit past its real end, so a
@@ -201,11 +201,27 @@ def boundary_between(db, t_left, t_right, thr=-35.0):
     frames below `thr`, and cut at its centre; fall back to the quietest frame
     when nothing is below the threshold.
     """
+    for thr in (-35.0, -32.0):
+        r = _cut_in(db, t_left, t_right, thr)
+        if r is not None:
+            return r
     i0 = max(0, int(np.ceil(t_left / 0.010)))
     i1 = min(len(db), int(np.floor(t_right / 0.010)))
     if i1 <= i0:
         t = (t_left + t_right) / 2
         return t, float(db[min(len(db) - 1, int(t / 0.010))])
+    seg = db[i0:i1]
+    k = np.ones(3) / 3
+    sm = np.convolve(seg, k, mode="same")
+    j = int(np.argmin(sm))
+    return (i0 + j) * 0.010, float(seg[j])
+
+
+def _cut_in(db, t_left, t_right, thr):
+    i0 = max(0, int(np.ceil(t_left / 0.010)))
+    i1 = min(len(db), int(np.floor(t_right / 0.010)))
+    if i1 <= i0:
+        return None
     seg = db[i0:i1]
     quiet = seg < thr
     best = (0, 0, 0)   # length, start, end
@@ -235,12 +251,9 @@ def boundary_between(db, t_left, t_right, thr=-35.0):
             i = j0
         else:
             i += 1
-    if last is not None:
-        j = (last[0] + last[1]) // 2
-    else:
-        k = np.ones(3) / 3
-        sm = np.convolve(seg, k, mode="same")
-        j = int(np.argmin(sm))
+    if last is None:
+        return None
+    j = (last[0] + last[1]) // 2
     return (i0 + j) * 0.010, float(seg[j])
 
 
@@ -321,16 +334,21 @@ def main():
                            kids_end=units[bs[-1]["kids"][-1]][1] if bs[-1]["kids"] else None,
                            blocks=[i + start_block for i in a["blocks"]]))
 
+    for g in groups:
+        ke = [units[body[b]["kids"][-1]][1] for b in range(len(body)) if body[b]["kids"] and b in g["blocks"]]
+        g["cut_from"] = max(ke) if ke else g["end"]
     # boundaries: one cut after every group, in order
     seq_groups = []
     if lead and args.surah not in (1, 9):
-        seq_groups.append(dict(verse=0, start=blocks[0]["start"], end=blocks[len(lead)-1]["end"],
+        _lb = blocks[len(lead) - 1]
+        seq_groups.append(dict(verse=0, start=blocks[0]["start"], end=_lb["end"],
+                               cut_from=units[_lb["kids"][-1]][1] if _lb["kids"] else _lb["end"],
                                sim=None, adult_start=blocks[0]["start"], adult_end=None,
                                kids_start=None, kids_end=None))
     seq_groups += groups
     bounds = []
     for i in range(len(seq_groups) - 1):
-        t, lvl = boundary_between(db, seq_groups[i]["end"] - 1.2, seq_groups[i + 1]["start"] + 0.05)
+        t, lvl = boundary_between(db, seq_groups[i]["cut_from"] + 0.05, seq_groups[i + 1]["start"] + 0.05)
         bounds.append((t, lvl))
     last_end = min(duration, seq_groups[-1]["end"] + 0.45)
 
