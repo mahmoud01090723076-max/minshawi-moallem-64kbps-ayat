@@ -1,0 +1,153 @@
+{
+ "surah": 94,
+ "ayah_count": 8,
+ "bitrate": "64k",
+ "channels": 1,
+ "sample_rate": 44100,
+ "source": "/downloads/src/094-.mp3",
+ "teacher_repeat": true,
+ "pitch_adult_hz": 187.2,
+ "pitch_kids_hz": 378.1,
+ "units": 18,
+ "blocks": 9,
+ "range_start": 0.0,
+ "range_end": 79.49,
+ "ayahs": [
+  {
+   "ayah": 0,
+   "file": "094_000.mp3",
+   "start": 0.0,
+   "end": 10.68,
+   "duration": 10.68,
+   "content": "basmala"
+  },
+  {
+   "ayah": 1,
+   "file": "094_001.mp3",
+   "start": 10.68,
+   "end": 18.14,
+   "duration": 7.46,
+   "sim": 0.75,
+   "sheikh": [
+    10.72,
+    14.12
+   ],
+   "kids": [
+    14.39,
+    17.8
+   ]
+  },
+  {
+   "ayah": 2,
+   "file": "094_002.mp3",
+   "start": 18.14,
+   "end": 26.9,
+   "duration": 8.76,
+   "sim": 0.667,
+   "sheikh": [
+    18.24,
+    22.18
+   ],
+   "kids": [
+    22.71,
+    26.62
+   ]
+  },
+  {
+   "ayah": 3,
+   "file": "094_003.mp3",
+   "start": 26.9,
+   "end": 37.97,
+   "duration": 11.07,
+   "sim": 0.667,
+   "sheikh": [
+    26.95,
+    32.2
+   ],
+   "kids": [
+    32.54,
+    37.78
+   ]
+  },
+  {
+   "ayah": 4,
+   "file": "094_004.mp3",
+   "start": 37.97,
+   "end": 45.28,
+   "duration": 7.31,
+   "sim": 0.667,
+   "sheikh": [
+    38.15,
+    41.31
+   ],
+   "kids": [
+    41.73,
+    44.94
+   ]
+  },
+  {
+   "ayah": 5,
+   "file": "094_005.mp3",
+   "start": 45.28,
+   "end": 55.16,
+   "duration": 9.88,
+   "sim": 0.5,
+   "sheikh": [
+    45.34,
+    49.91
+   ],
+   "kids": [
+    50.22,
+    54.8
+   ]
+  },
+  {
+   "ayah": 6,
+   "file": "094_006.mp3",
+   "start": 55.16,
+   "end": 64.16,
+   "duration": 9.0,
+   "sim": 0.0,
+   "sheikh": [
+    55.17,
+    59.6
+   ],
+   "kids": [
+    59.76,
+    64.14
+   ]
+  },
+  {
+   "ayah": 7,
+   "file": "094_007.mp3",
+   "start": 64.16,
+   "end": 72.3,
+   "duration": 8.14,
+   "sim": 0.667,
+   "sheikh": [
+    64.32,
+    68.12
+   ],
+   "kids": [
+    68.34,
+    72.15
+   ]
+  },
+  {
+   "ayah": 8,
+   "file": "094_008.mp3",
+   "start": 72.3,
+   "end": 79.49,
+   "duration": 7.19,
+   "sim": 0.667,
+   "sheikh": [
+    72.4,
+    75.58
+   ],
+   "kids": [
+    76.0,
+    79.19
+   ]
+  }
+ ]
+}
