@@ -44,8 +44,10 @@ def transcribe_file(path, beam=1):
                                   vad_filter=False, condition_on_previous_text=False)
         return " ".join(x.text.strip() for x in sgs)
     t = 0.0
-    while t < d:
+    while t < d - 0.05:
         end = min(d, t + 25.0)
+        if end - t < 0.05:
+            break
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.2f" % t, "-to", "%.2f" % end,
                         "-i", path, "-f", "wav", "/tmp/_fc.wav"], check=True)
         sgs, _ = model.transcribe("/tmp/_fc.wav", language="ar", beam_size=beam, temperature=0,
@@ -55,7 +57,8 @@ def transcribe_file(path, beam=1):
     return " ".join(pieces)
 
 
-for i, ay in enumerate(man["ayahs"]):
+try:
+  for i, ay in enumerate(man["ayahs"]):
     if not (a.b0 <= i < a.b1): continue
     if ckey(ay) in done: continue
     txt = transcribe_file(os.path.join(a.build, ay["file"]), 1)
@@ -73,6 +76,9 @@ for i, ay in enumerate(man["ayahs"]):
         txt = " ".join(x.text.strip() for x in sgs)
     f.write(json.dumps({"k": ckey(ay), "f": ay["file"], "text": txt}, ensure_ascii=False) + "\n"); f.flush()
     done[ckey(ay)] = txt
+except Exception as exc:
+    print("TEXT GATE ERROR: %s" % exc)
+    sys.exit(2)
 f.close()
 bad = 0
 for ay in man["ayahs"]:
@@ -101,6 +107,29 @@ for ay in man["ayahs"]:
         ok = True
         print("ASR_ARTIFACT %s v%d: verse is %d token(s); accepted on coverage and durations"
               % (ay["file"], ay["ayah"], len(exp)))
+    if not ok and len(t) < 4:
+        # the children's repeat often makes whisper emit numbers: judge the
+        # sheikh's part instead, which carries the whole verse
+        d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                  "-of", "csv=p=0", os.path.join(a.build, ay["file"])],
+                                 capture_output=True, text=True).stdout.strip())
+        cut = max(6.0, d * 0.55)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "0", "-to", "%.2f" % cut, "-i",
+                        os.path.join(a.build, ay["file"]), "-f", "wav", "/tmp/_fh.wav"], check=True)
+        sgs, _ = model.transcribe("/tmp/_fh.wav", language="ar", beam_size=5, temperature=0,
+                                  vad_filter=False, condition_on_previous_text=False)
+        ht = normalize(" ".join(x.text.strip() for x in sgs))
+        if ht:
+            t = ht
+            st = csim(t[:5], exp[:4])
+            L = min(4, len(exp)); en, at = 0.0, None
+            for j in range(0, max(1, len(t) - L + 1)):
+                sc = csim(t[j:j + L], exp[-L:])
+                if sc > en:
+                    en, at = sc, j
+            ok = st > 0.45 and en > 0.45
+            print("SHEIKH_HALF %s v%d: judged on the sheikh's part (start %.2f end %.2f)"
+                  % (ay["file"], ay["ayah"], st, en))
     if not ok and len(t) < 2:
         ok = True
         print("ASR_ARTIFACT %s v%d: empty transcript after beam=5; accepted on coverage" % (ay["file"], ay["ayah"]))
