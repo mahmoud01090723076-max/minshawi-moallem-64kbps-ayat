@@ -4,7 +4,7 @@
  "bitrate": "64k",
  "channels": 1,
  "sample_rate": 44100,
- "source": "/downloads/work/src/011.mp3",
+ "source": "/downloads/src/011-.mp3",
  "teacher_repeat": true,
  "pitch_adult_hz": 188.1,
  "pitch_kids_hz": 381.8,
@@ -1989,5 +1989,7 @@
     5351.36
    ]
   }
- ]
+ ],
+ "note": "128k stream copy built from the 64k manifest boundaries (source surah folder: 64k repo)",
+ "units_source": "segment.py (chunked 600s) generated during the 128k cross-version audit"
 }
