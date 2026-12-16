@@ -444,7 +444,15 @@ def main():
             continue
         if bt[-1] != cur[-1]:
             continue
-        if nxt[0] not in bt[:-1]:
+        # the next verse's opening must appear as a run near the end of the
+        # block: a single common word ("إن", "ولئن") is not evidence of a join
+        need = nxt[:2] if len(nxt) >= 2 else nxt
+        pos = None
+        for j in range(len(bt) - len(need), max(0, int(len(bt) * 0.5)) - 1, -1):
+            if bt[j:j + len(need)] == need:
+                pos = j
+                break
+        if pos is None:
             continue
         t = internal_cut(wav16, lb["start"], lb["end"], nxt)
         if not t:
@@ -482,7 +490,11 @@ def main():
         else:
             t, lvl = boundary_between(db, seq_groups[i]["cut_from"] + 0.05, seq_groups[i + 1]["start"] + 0.05)
         bounds.append((t, lvl))
-    last_end = min(duration, seq_groups[-1]["end"] + 0.45)
+    # the last file must run to the end of the master: stopping at the last
+    # unit + 0.45 s cut the final word of the surah in several builds
+    last_end = duration
+    if seq_groups[-1]["end"] > last_end:
+        last_end = seq_groups[-1]["end"]
 
     # ---- cut
     entries = []

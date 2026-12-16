@@ -65,7 +65,7 @@ def main():
             if d < (ay["end"] - ay["start"]) - 0.07 or d > (ay["end"] - ay["start"]) + 0.07:
                 fails.append("%s 128k duration %.3f outside frame tolerance of %.3f" % (ay["file"], d, ay["end"] - ay["start"]))
     print("duration gate: %d files, sum %.3f vs range %.3f" % (len(man["ayahs"]), total, span))
-    if abs(total - span) > 0.1:
+    if abs(total - span) > 0.05:
         fails.append("sum %.3f != range %.3f" % (total, span))
 
     # coverage gate: every output file must cover at least one sheikh unit and
