@@ -4,14 +4,14 @@
  "bitrate": "64k",
  "channels": 1,
  "sample_rate": 44100,
- "source": "/downloads/src/070-.mp3",
+ "source": "/downloads/src/070.mp3",
  "teacher_repeat": true,
  "pitch_adult_hz": 183.1,
  "pitch_kids_hz": 371.6,
  "units": 98,
  "blocks": 49,
  "range_start": 0.0,
- "range_end": 608.17,
+ "range_end": 608.583,
  "ayahs": [
   {
    "ayah": 0,
@@ -713,8 +713,8 @@
    "ayah": 44,
    "file": "070_044.mp3",
    "start": 584.33,
-   "end": 608.17,
-   "duration": 23.84,
+   "end": 608.583,
+   "duration": 24.253,
    "sim": 0.667,
    "sheikh": [
     584.44,
@@ -725,5 +725,10 @@
     607.72
    ]
   }
- ]
+ ],
+ "tail_extended": {
+  "from": 608.17,
+  "to": 608.583,
+  "reason": "last file reaches the end of the master; gap is silence"
+ }
 }
