@@ -11,7 +11,7 @@
  "units": 60,
  "blocks": 30,
  "range_start": 0.0,
- "range_end": 501.65,
+ "range_end": 502.369,
  "ayahs": [
   {
    "ayah": 0,
@@ -233,8 +233,8 @@
    "ayah": 14,
    "file": "061_014.mp3",
    "start": 406.34,
-   "end": 501.65,
-   "duration": 95.31,
+   "end": 502.369,
+   "duration": 96.029,
    "sim": 0.545,
    "sheikh": [
     406.5,
@@ -245,5 +245,10 @@
     501.2
    ]
   }
- ]
+ ],
+ "tail_extended": {
+  "from": 501.65,
+  "to": 502.369,
+  "reason": "last file must reach the end of the master; the gap is silence, no word was cut"
+ }
 }

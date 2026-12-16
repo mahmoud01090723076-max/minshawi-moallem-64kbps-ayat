@@ -24,3 +24,4 @@ boundary,time,level_db,silence_s,status,note
 23,994.76,-49.4,0.29,PASS,
 24,1033.03,-49.1,0.23,PASS,
 17,812.98,-40.0,0.88,ASR_ARTIFACT,"059_017 v17: first-pass ASR emitted a digit loop; re-run beam=5 temp-fallback gives the full verse (start=0.92 end=0.80) - words complete, not a cut defect"
+tail,1064.66,,0.308,TAIL_NOISE,"last file extended from 1064.660 to the master end 1064.968 - silence, last word ends well before the old cut"

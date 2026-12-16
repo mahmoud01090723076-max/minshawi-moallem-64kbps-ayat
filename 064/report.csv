@@ -17,3 +17,4 @@ boundary,time,level_db,silence_s,status,note
 16,460.79,-44.2,0.25,PASS,
 17,496.15,-58.1,0.41,PASS,
 18,519.07,-47.3,0.27,PASS,
+tail,529.32,,0.53,TAIL_NOISE,"last file extended from 529.320 to the master end 529.850 - silence, last word ends well before the old cut"
