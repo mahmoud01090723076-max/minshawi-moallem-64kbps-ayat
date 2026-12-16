@@ -31,5 +31,9 @@ man2["note"] = "stream copy from the stereo master, each file cut from the measu
 man2["total_duration"] = round(total, 3)
 json.dump(man2, open(os.path.join(out, "manifest.json"), "w"), ensure_ascii=False, indent=1)
 open(os.path.join(out, "report.csv"), "w").write(open(os.path.join(build, "report.csv")).read())
+# the coverage gate judges the cut files against the unit timeline
+src_units = os.path.join(build, "units.json")
+if os.path.exists(src_units):
+    open(os.path.join(out, "units.json"), "w").write(open(src_units).read())
 span = man["range_end"] - man["range_start"]
 print("files %d  sum %.3f  range %.3f  delta %.3f" % (len(man["ayahs"]), total, span, total - span))
