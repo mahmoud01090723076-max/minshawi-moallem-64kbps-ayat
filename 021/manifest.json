@@ -11,7 +11,7 @@
  "units": 346,
  "blocks": 173,
  "range_start": 0.0,
- "range_end": 3139.83,
+ "range_end": 3140.762,
  "ayahs": [
   {
    "ayah": 0,
@@ -1801,8 +1801,8 @@
    "ayah": 112,
    "file": "021_112.mp3",
    "start": 3116.44,
-   "end": 3139.83,
-   "duration": 23.39,
+   "end": 3140.762,
+   "duration": 24.314,
    "sim": 0.737,
    "sheikh": [
     3116.61,
@@ -1813,5 +1813,7 @@
     3139.38
    ]
   }
- ]
+ ],
+ "total_duration": 3140.754,
+ "tail_fix": "last file re-cut from the master end (was ending at last unit end + 0.45 s)"
 }

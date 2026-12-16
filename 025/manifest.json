@@ -11,7 +11,7 @@
  "units": 226,
  "blocks": 113,
  "range_start": 0.0,
- "range_end": 2006.29,
+ "range_end": 2006.421,
  "ayahs": [
   {
    "ayah": 0,
@@ -1241,8 +1241,8 @@
    "ayah": 77,
    "file": "025_077.mp3",
    "start": 1982.47,
-   "end": 2006.29,
-   "duration": 23.82,
+   "end": 2006.421,
+   "duration": 23.943,
    "sim": 0.75,
    "sheikh": [
     1982.65,
@@ -1253,5 +1253,7 @@
     2005.84
    ]
   }
- ]
+ ],
+ "total_duration": 2006.413,
+ "tail_fix": "last file re-cut from the master end (was ending at last unit end + 0.45 s)"
 }
