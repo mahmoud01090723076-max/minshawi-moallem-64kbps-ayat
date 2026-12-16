@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+"""Build one surah of the teacher mushaf (sheikh + children's repetition) into
+one mp3 per verse.
+
+    python3 build.py --surah 78 --audio src/078.mp3 --text uthmani.json --out out/078
+
+Each output file holds the whole teaching unit of one verse: the sheikh's
+recitation, then the children repeating it.  The cut between two files is the
+silence after the children's last repetition, never the gap between the sheikh
+and the children.
+"""
+import argparse, csv, difflib, json, os, re, subprocess, sys
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import segment as seg
+
+AR_DIACRITICS = re.compile(r"[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640\u06df\u06e0-\u06e8\u06ea-\u06ed]")
+BASMALA_TOKENS = ["بسم", "الله", "الرحمن", "الرحيم"]
+ISTIADHA_HINT = ["اعوذ", "بالله", "الشيطان", "الرجيم"]
+
+
+def normalize(text):
+    t = AR_DIACRITICS.sub("", text)
+    t = re.sub(r"[أإآٱ]", "ا", t)
+    t = t.replace("ى", "ي").replace("ة", "ه").replace("ؤ", "و").replace("ئ", "ي")
+    t = re.sub(r"[^\u0621-\u064a ]", " ", t)
+    return [w for w in t.split() if w and not w.isdigit()]
+
+
+def sim(a, b):
+    if not a or not b:
+        return 0.0
+    return difflib.SequenceMatcher(None, a, b).ratio()
+
+
+def decode_wav(src, dst, sr, ac):
+    if not os.path.exists(dst):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-ac", str(ac),
+                        "-ar", str(sr), "-f", "wav", dst], check=True)
+    return dst
+
+
+def frame_db(path, sr=16000):
+    import wave
+    w = wave.open(path)
+    n = w.getnframes()
+    x = np.frombuffer(w.readframes(n), dtype="<i2").astype(np.float32) / 32768
+    w.close()
+    hop = int(sr * 0.010)
+    m = len(x) // hop
+    fr = x[:m * hop].reshape(m, hop)
+    return 20 * np.log10(np.sqrt((fr ** 2).mean(axis=1)) + 1e-12)
+
+
+def transcribe_units(wav16, units, cache, model_name="small"):
+    """ASR every unit once; cache by index so re-runs are free."""
+    done = {}
+    if os.path.exists(cache):
+        for line in open(cache):
+            try:
+                r = json.loads(line)
+                done[r["i"]] = r
+            except Exception:
+                pass
+    todo = [i for i in range(len(units)) if i not in done]
+    if todo:
+        from faster_whisper import WhisperModel
+        model = WhisperModel(model_name, device="cpu", compute_type="int8", cpu_threads=1)
+        f = open(cache, "a")
+        for i in todo:
+            s, e, c = units[i]
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(max(0, s - 0.15)),
+                            "-to", str(e + 0.15), "-i", wav16, "-f", "wav", "/tmp/_u.wav"], check=True)
+            segs, _ = model.transcribe("/tmp/_u.wav", language="ar", beam_size=1, temperature=0,
+                                       word_timestamps=False, vad_filter=False,
+                                       condition_on_previous_text=False)
+            txt = " ".join(x.text.strip() for x in segs).strip()
+            r = dict(i=i, start=s, end=e, cls=c, text=txt)
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+            f.flush()
+            done[i] = r
+        f.close()
+    return [done[i] for i in range(len(units))]
+
+
+def group_units(units, asr):
+    """Turn the alternating A/K unit list into teaching blocks.
+
+    A block is one or more sheikh chunks (consecutive A units) plus the
+    children's repetition that follows them, if any.
+    """
+    blocks = []
+    i = 0
+    while i < len(units):
+        if units[i][2] != 1:
+            i += 1
+            continue
+        j = i
+        adult = [i]
+        while j + 1 < len(units) and units[j + 1][2] == 1:
+            j += 1
+            adult.append(j)
+        kids = []
+        k = j + 1
+        if k < len(units) and units[k][2] == 2:
+            kids.append(k)
+        blocks.append(dict(adult=adult, kids=kids, start=units[i][0],
+                           end=units[kids[-1]][1] if kids else units[adult[-1]][1]))
+        i = j + 1
+    return blocks
+
+
+def align_blocks(blocks, texts, min_cov=0.25):
+    """DP: assign consecutive blocks to consecutive verses (1..3 blocks per verse)."""
+    C, V = len(blocks), len(texts)
+    if C < V:
+        raise SystemExit("fewer blocks (%d) than verses (%d)" % (C, V))
+    tok = [normalize(" ".join(b["text"] for b in blocks[i:i + 1])) for i in range(C)]
+    for b, t in zip(blocks, tok):
+        b["tok"] = t
+    INF = 1e9
+    dp = [[INF] * (V + 1) for _ in range(C + 1)]
+    back = [[None] * (V + 1) for _ in range(C + 1)]
+    dp[0][0] = 0.0
+    for c in range(1, C + 1):
+        for v in range(1, V + 1):
+            for k in range(1, 4):
+                if c - k < 0 or dp[c - k][v - 1] >= INF:
+                    continue
+                toks = []
+                for x in range(c - k, c):
+                    toks += blocks[x]["tok"]
+                s = sim(toks, texts[v - 1])
+                cost = dp[c - k][v - 1] + (1.0 - s) + 0.02 * (k - 1)
+                if cost < dp[c][v]:
+                    dp[c][v] = cost
+                    back[c][v] = (k, s)
+    if dp[C][V] >= INF:
+        raise SystemExit("no alignment covers all blocks and verses")
+    out = []
+    c, v = C, V
+    while v > 0:
+        k, s = back[c][v]
+        out.append(dict(verse=v, blocks=list(range(c - k, c)), sim=round(s, 3)))
+        c -= k
+        v -= 1
+    out.reverse()
+    return out
+
+
+def speech_offset(db, t, direction, thr):
+    """Nearest frame below thr walking from time t."""
+    i = int(t / 0.010)
+    i = max(0, min(len(db) - 1, i))
+    if direction < 0:
+        while i > 0 and db[i] > thr:
+            i -= 1
+    else:
+        while i < len(db) - 1 and db[i] > thr:
+            i += 1
+    return i * 0.010
+
+
+def boundary_between(db, t_left, t_right):
+    """Quietest 10 ms frame strictly inside (t_left, t_right)."""
+    i0 = int(np.ceil(t_left / 0.010))
+    i1 = int(np.floor(t_right / 0.010))
+    if i1 <= i0:
+        t = (t_left + t_right) / 2
+        return t, float(db[min(len(db) - 1, int(t / 0.010))])
+    seg = db[i0:i1]
+    # smooth over 3 frames so a single dip does not win
+    k = np.ones(3) / 3
+    sm = np.convolve(seg, k, mode="same")
+    j = int(np.argmin(sm))
+    return (i0 + j) * 0.010, float(seg[j])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--surah", type=int, required=True)
+    ap.add_argument("--audio", required=True)
+    ap.add_argument("--text", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--work", default=None)
+    ap.add_argument("--bitrate", default="64k")
+    ap.add_argument("--model", default="small")
+    ap.add_argument("--limit-seconds", type=float, default=0)
+    args = ap.parse_args()
+
+    os.makedirs(args.out, exist_ok=True)
+    work = args.work or os.path.join(args.out, "_work")
+    os.makedirs(work, exist_ok=True)
+
+    wav16 = decode_wav(args.audio, os.path.join(work, "a16.wav"), 16000, 1)
+    wav44 = decode_wav(args.audio, os.path.join(work, "a44.wav"), 44100, 1)
+
+    units_path = os.path.join(work, "units.json")
+    if os.path.exists(units_path):
+        segres = json.load(open(units_path))
+    else:
+        segres = seg.segment(wav16)
+        json.dump(segres, open(units_path, "w"), ensure_ascii=False)
+    units = [tuple(u) for u in segres["units"]]
+    print("adult %.0f kids %.0f units %d" % (segres["adult_hz"], segres["kid_hz"], len(units)))
+
+    asr = transcribe_units(wav16, units, os.path.join(work, "asr_units.jsonl"), args.model)
+    blocks = group_units(units, asr)
+    for b in blocks:
+        b["text"] = " ".join(asr[i]["text"] for i in b["adult"])
+    print("blocks", len(blocks))
+
+    texts = json.load(open(args.text))[str(args.surah)]["ayahs"]
+    texts_n = [normalize(t) for t in texts]
+    if args.surah != 1 and texts_n[0][:4] == BASMALA_TOKENS:
+        texts_n[0] = texts_n[0][4:]
+
+    # opening units: isti'adha and/or basmala are not verses
+    start_block = 0
+    lead = []
+    for idx in range(min(2, len(blocks))):
+        toks = normalize(blocks[idx]["text"])
+        is_bas = sim(toks, BASMALA_TOKENS) > 0.6 or toks[:3] == BASMALA_TOKENS[:3]
+        is_ist = sum(1 for w in ISTIADHA_HINT if w in toks) >= 2
+        if is_bas and args.surah != 1:
+            lead.append((idx, "basmala"))
+        elif is_ist:
+            lead.append((idx, "istiadha"))
+        else:
+            break
+    start_block = len(lead)
+
+    body = blocks[start_block:]
+    al = align_blocks(body, texts_n)
+    print("aligned %d blocks to %d verses; min sim %.2f" %
+          (len(body), len(texts_n), min(a["sim"] for a in al)))
+
+    db = frame_db(wav16)
+    thr = float(np.percentile(db, 60)) - 15.0
+    duration = len(db) * 0.010
+
+    # verse groups -> [start_time, end_time]
+    groups = []
+    for a in al:
+        bs = [body[i] for i in a["blocks"]]
+        groups.append(dict(verse=a["verse"], sim=a["sim"],
+                           start=bs[0]["start"], end=bs[-1]["end"],
+                           adult_start=bs[0]["start"], adult_end=units[bs[0]["adult"][-1]][1],
+                           kids_start=units[bs[-1]["kids"][0]][0] if bs[-1]["kids"] else None,
+                           kids_end=units[bs[-1]["kids"][-1]][1] if bs[-1]["kids"] else None,
+                           blocks=[i + start_block for i in a["blocks"]]))
+
+    # boundaries: one cut after every group, in order
+    seq_groups = []
+    if lead:
+        seq_groups.append(dict(verse=0, start=blocks[0]["start"], end=blocks[len(lead)-1]["end"],
+                               sim=None, adult_start=blocks[0]["start"], adult_end=None,
+                               kids_start=None, kids_end=None))
+    seq_groups += groups
+    bounds = []
+    for i in range(len(seq_groups) - 1):
+        t, lvl = boundary_between(db, seq_groups[i]["end"] - 0.10, seq_groups[i + 1]["start"] + 0.10)
+        bounds.append((t, lvl))
+    last_end = min(duration, seq_groups[-1]["end"] + 0.45)
+
+    # ---- cut
+    entries = []
+    prev = 0.0
+    for i, g in enumerate(seq_groups):
+        end = bounds[i][0] if i < len(bounds) else last_end
+        name = "%03d_%03d.mp3" % (args.surah, g["verse"])
+        e = dict(ayah=g["verse"], file=name, start=prev, end=end)
+        if g["verse"] == 0:
+            e["content"] = "+".join(k for _, k in lead)
+        entries.append(e)
+        prev = end
+
+    for e in entries:
+        dur = e["end"] - e["start"]
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.3f" % e["start"],
+                        "-to", "%.3f" % e["end"], "-i", wav44, "-ac", "1", "-ar", "44100",
+                        "-b:a", args.bitrate, os.path.join(args.out, e["file"])], check=True)
+        e["duration"] = round(dur, 3)
+
+    manifest = dict(surah=args.surah, ayah_count=len(texts), bitrate=args.bitrate,
+                    channels=1, sample_rate=44100, source=os.path.abspath(args.audio),
+                    teacher_repeat=True, pitch_adult_hz=segres["adult_hz"],
+                    pitch_kids_hz=segres["kid_hz"], units=len(units), blocks=len(blocks),
+                    range_start=0.0, range_end=round(last_end, 3),
+                    ayahs=[])
+    for e in entries:
+        rec = dict(ayah=e["ayah"], file=e["file"], start=round(e["start"], 3),
+                   end=round(e["end"], 3), duration=e["duration"])
+        if "content" in e:
+            rec["content"] = e["content"]
+        else:
+            g = groups[e["ayah"] - 1]
+            rec["sim"] = g["sim"]
+            rec["sheikh"] = [round(g["adult_start"], 2), round(g["adult_end"], 2)]
+            if g["kids_start"]:
+                rec["kids"] = [round(g["kids_start"], 2), round(g["kids_end"], 2)]
+        manifest["ayahs"].append(rec)
+    json.dump(manifest, open(os.path.join(args.out, "manifest.json"), "w"), ensure_ascii=False, indent=1)
+
+    with open(os.path.join(args.out, "report.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["boundary", "time", "level_db", "silence_s", "status", "note"])
+        prev_t = 0.0
+        for i, (t, lvl) in enumerate(bounds):
+            # silence length around the cut
+            j = int(t / 0.010)
+            a = j
+            while a > 0 and db[a] < -35:
+                a -= 1
+            b = j
+            while b < len(db) - 1 and db[b] < -35:
+                b += 1
+            sil = (b - a) * 0.010
+            status = "PASS" if lvl < -30 else "CHECK"
+            w.writerow([i + 1, round(t, 3), round(lvl, 1), round(sil, 2), status, ""])
+    print("wrote %d files" % len(entries))
+
+
+if __name__ == "__main__":
+    main()

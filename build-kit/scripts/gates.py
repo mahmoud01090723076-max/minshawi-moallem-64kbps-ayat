@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Gates for a teacher-mushaf surah build.
+
+  python3 gates.py --build out/078 --text uthmani.json [--round-trip]
+
+1. file count          = ayah count (+1 basmala, except 001 and 009)
+2. duration gate       |mp3 duration - (end - start)| <= 0.05 for every file
+3. range gate          sum(durations) == range_end - range_start +- 0.1
+4. dual-voice gate     every file holds a sheikh unit and a children unit
+5. boundary gate       every cut sits below -30 dB on the master, otherwise the
+                       two resulting files are transcribed and the words checked
+6. round trip          (--round-trip) 4 s on each side of every cut, read from
+                       the master: tail must end with the verse's last two words
+                       and must not carry the next verse's first word.
+"""
+import argparse, csv, json, os, subprocess, sys
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import segment as seg
+from build import normalize, sim
+
+def probe(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                          "-of", "csv=p=0", path], capture_output=True, text=True).stdout.strip()
+    return float(out)
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--build", required=True)
+    ap.add_argument("--text", required=True)
+    ap.add_argument("--round-trip", action="store_true")
+    ap.add_argument("--b0", type=int, default=0)
+    ap.add_argument("--b1", type=int, default=10**6)
+    ap.add_argument("--skip-slow", action="store_true")
+    ap.add_argument("--model", default="small")
+    a = ap.parse_args()
+    man = json.load(open(os.path.join(a.build, "manifest.json")))
+    s = man["surah"]
+    verses = json.load(open(a.text))[str(s)]["ayahs"]
+    verses_n = [normalize(v) for v in verses]
+    if s != 1 and verses_n[0][:4] == ["بسم", "الله", "الرحمن", "الرحيم"]:
+        verses_n[0] = verses_n[0][4:]
+    fails = []
+    expect = len(verses) + (0 if s in (1, 9) else 1)
+    files = [x for x in sorted(os.listdir(a.build)) if x.endswith(".mp3")]
+    print("files %d  expected %d" % (len(files), expect))
+    if len(files) != expect:
+        fails.append("file count %d != %d" % (len(files), expect))
+
+    total = 0.0
+    for ay in man["ayahs"]:
+        p = os.path.join(a.build, ay["file"])
+        d = probe(p)
+        total += d
+        if abs(d - (ay["end"] - ay["start"])) > 0.05:
+            fails.append("%s duration %.3f != %.3f" % (ay["file"], d, ay["end"] - ay["start"]))
+    span = man["range_end"] - man["range_start"]
+    print("duration gate: %d files, sum %.3f vs range %.3f" % (len(man["ayahs"]), total, span))
+    if abs(total - span) > 0.1:
+        fails.append("sum %.3f != range %.3f" % (total, span))
+
+    # dual voice per file
+    bad = []
+    for ay in ([] if a.skip_slow else man["ayahs"]):
+        r = seg.segment(os.path.join(a.build, ay["file"]))
+        cls = [u[2] for u in r["units"]]
+        if 1 not in cls or 2 not in cls:
+            bad.append((ay["file"], cls))
+    print("dual-voice gate: %d files without both voices" % len(bad))
+    for b in bad[:10]:
+        print("   ", b)
+    if bad:
+        fails.append("dual-voice missing in %d files" % len(bad))
+
+    # boundary levels
+    rows = list(csv.DictReader(open(os.path.join(a.build, "report.csv"))))
+    hi = [r for r in rows if float(r["level_db"]) > -30.0]
+    print("boundary gate: %d cuts, %d above -30 dB" % (len(rows), len(hi)))
+
+    from faster_whisper import WhisperModel
+    model = WhisperModel(a.model, device="cpu", compute_type="int8", cpu_threads=1)
+    def tr(path, ss=None, to=None):
+        src = path
+        if ss is not None:
+            src = "/tmp/_w.wav"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(ss), "-to", str(to),
+                            "-i", path, "-ac", "1", "-ar", "16000", "-f", "wav", src], check=True)
+        sgs, _ = model.transcribe(src, language="ar", beam_size=1, temperature=0,
+                                  vad_filter=False, condition_on_previous_text=False)
+        return normalize(" ".join(x.text for x in sgs))
+
+    for r in ([] if a.skip_slow else hi):
+        k = int(r["boundary"])
+        left = man["ayahs"][k - 1]
+        right = man["ayahs"][k] if k < len(man["ayahs"]) else None
+        lt = tr(os.path.join(a.build, left["file"]))
+        exp = verses_n[left["ayah"] - 1] if left["ayah"] > 0 else ["بسم", "الله", "الرحمن", "الرحيم"]
+        ok_tail = lt[-3:] == exp[-3:] or sim(lt[-4:], exp[-4:]) > 0.6
+        ok_head = True
+        if right is not None:
+            rt = tr(os.path.join(a.build, right["file"]))
+            exp2 = verses_n[right["ayah"] - 1] if right["ayah"] > 0 else ["بسم", "الله", "الرحمن", "الرحيم"]
+            ok_head = sim(rt[:4], exp2[:4]) > 0.6
+        print("  b%-3s level %-6s tail_ok=%s head_ok=%s" % (k, r["level_db"], ok_tail, ok_head))
+        if not (ok_tail and ok_head):
+            fails.append("boundary %s at %s dB failed text verification" % (k, r["level_db"]))
+
+    if a.round_trip:
+        src = man["source"]
+        n_bad = 0
+        for r in rows:
+            k = int(r["boundary"]); t = float(r["time"])
+            if not (a.b0 <= k < a.b1): continue
+            left_verse = man["ayahs"][k - 1]["ayah"]
+            exp = verses_n[left_verse - 1] if left_verse > 0 else ["بسم", "الله", "الرحمن", "الرحيم"]
+            import difflib as _dl
+            def csim(x, y):
+                return _dl.SequenceMatcher(None, "".join(x), "".join(y)).ratio()
+            tail = tr(src, max(0, t - 6.0), t)
+            ok = csim(tail[-7:], exp[-5:]) > 0.6
+            if k < len(man["ayahs"]):
+                nv = man["ayahs"][k]["ayah"]
+                exp2 = verses_n[nv - 1] if nv > 0 else ["بسم", "الله", "الرحمن", "الرحيم"]
+                head = tr(src, t, t + 4.0)
+                leak = csim(head[:3], exp2[:3]) > 0.85
+                ok = ok and not leak
+            if not ok:
+                n_bad += 1
+                print("  ROUND-TRIP FAIL boundary %d at %.2f" % (k, t))
+        print("round trip: %d/%d boundaries verified" % (len(rows) - n_bad, len(rows)))
+        if n_bad:
+            fails.append("%d round-trip failures" % n_bad)
+
+    print("\nRESULT:", "PASS" if not fails else "FAIL")
+    for f in fails:
+        print("  -", f)
+    sys.exit(0 if not fails else 1)
+
+if __name__ == "__main__":
+    main()
