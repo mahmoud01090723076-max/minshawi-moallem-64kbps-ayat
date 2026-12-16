@@ -166,6 +166,35 @@ def internal_cut(wav16, unit_start, unit_end, next_tokens):
     return None
 
 
+def reclassify_units(units, asr, adult_hz):
+    """Ambiguous short units between the two voices.
+
+    A unit that is short, has no transcript even at beam 5, and sits clearly
+    above the sheikh's centre is not the sheikh: it is the tail of the
+    children's repeat, or breath over it.  Left as "adult" it opens a phantom
+    verse and drags the whole DP.  Below 1.15x the sheikh's centre and still
+    empty, it is unvoiced: drop it and let its neighbour keep the time.
+    """
+    out, out_asr, dropped = [], [], 0
+    for i, u in enumerate(units):
+        dur = u[1] - u[0]
+        hz = u[3] if len(u) > 3 else 0.0
+        empty = len(asr[i]["text"].split()) < 2 if i < len(asr) else True
+        if u[2] == 1 and dur < 5.0 and empty and hz and adult_hz:
+            if hz > 1.15 * adult_hz:
+                u = (u[0], u[1], 2) + tuple(u[3:])
+            else:
+                dropped += 1
+                if out:
+                    out[-1] = (out[-1][0], u[1]) + tuple(out[-1][2:])
+                continue
+        out.append(u)
+        out_asr.append(asr[i] if i < len(asr) else {"text": ""})
+    if dropped:
+        print("reclassified: %d short empty units dropped as unvoiced" % dropped)
+    return out, out_asr
+
+
 def group_units(units, asr):
     """Turn the alternating A/K unit list into teaching blocks.
 
@@ -206,6 +235,43 @@ def group_units(units, asr):
     return blocks
 
 
+def align_explicit(blocks, texts):
+    """Assign every block to one verse by best text match, then enforce the
+    order.  Any violation is a hard failure: the caller must see it, not have it
+    repaired silently."""
+    V = len(texts)
+    assign = []
+    for b in blocks:
+        if not b["tok"]:
+            assign.append(None)
+            continue
+        sc = [sim(b["tok"], t) for t in texts]
+        assign.append(int(np.argmax(sc)) + 1)
+    # empty blocks follow their neighbour
+    for i, a in enumerate(assign):
+        if a is None:
+            prev = next((assign[j] for j in range(i - 1, -1, -1) if assign[j]), None)
+            nxt = next((assign[j] for j in range(i + 1, len(assign)) if assign[j]), None)
+            assign[i] = prev or nxt or 1
+    # monotone
+    for i in range(1, len(assign)):
+        if assign[i] < assign[i - 1]:
+            assign[i] = assign[i - 1]
+    seen = set(assign)
+    missing = [v for v in range(1, V + 1) if v not in seen]
+    if missing:
+        raise SystemExit("EXPLICIT_MAP FAIL: verses with no block: %s" % missing[:10])
+    if assign[0] != 1:
+        raise SystemExit("EXPLICIT_MAP FAIL: first block assigned to verse %d" % assign[0])
+    groups = []
+    for i, v in enumerate(assign):
+        if groups and groups[-1]["verse"] == v:
+            groups[-1]["blocks"].append(i)
+        else:
+            groups.append(dict(verse=v, blocks=[i], sim=round(sim(blocks[i]["tok"], texts[v - 1]), 3)))
+    return groups
+
+
 def align_blocks(blocks, texts, min_cov=0.25):
     """DP: assign consecutive blocks to consecutive verses (1..3 blocks per verse)."""
     C, V = len(blocks), len(texts)
@@ -224,15 +290,11 @@ def align_blocks(blocks, texts, min_cov=0.25):
             for k in range(1, kmax + 1):
                 if c - k < 0 or dp[c - k][v - 1] >= INF:
                     continue
-                toks = []
-                for x in range(c - k, c):
-                    toks += blocks[x]["tok"]
-                s = sim(toks, texts[v - 1])
-                # length agreement: the sheikh's chunk count per verse should
-                # roughly match the verse's own word count
-                nb, nv = max(1, len(toks)), max(1, len(texts[v - 1]))
-                cost = dp[c - k][v - 1] + (1.0 - s) + 0.01 * (k - 1) \
-                    + 0.35 * min(1.0, abs(1.0 - nb / nv))
+                # per-block similarity, not the concatenation: a single garbage
+                # block inside a group must not drag the whole verse's score
+                sc = [sim(blocks[x]["tok"], texts[v - 1]) for x in range(c - k, c)]
+                s = sum(sc) / len(sc)
+                cost = dp[c - k][v - 1] + sum(1.0 - x for x in sc) + 0.02 * (k - 1)
                 if cost < dp[c][v]:
                     dp[c][v] = cost
                     back[c][v] = (k, s)
@@ -354,6 +416,7 @@ def main():
     ap.add_argument("--bitrate", default="64k")
     ap.add_argument("--model", default="small")
     ap.add_argument("--limit-seconds", type=float, default=0)
+    ap.add_argument("--explicit-map", action="store_true")
     args = ap.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
@@ -392,6 +455,7 @@ def main():
     print("adult %.0f kids %.0f units %d" % (segres["adult_hz"], segres["kid_hz"], len(units)))
 
     asr = transcribe_units(wav16, units, os.path.join(work, "asr_units.jsonl"), args.model)
+    units, asr = reclassify_units(units, asr, segres["adult_hz"])
     blocks = group_units(units, asr)
     for b in blocks:
         b["text"] = " ".join(asr[i]["text"] for i in b["adult"])
@@ -420,7 +484,14 @@ def main():
     start_block = len(lead)
 
     body = blocks[start_block:]
-    al = align_blocks(body, texts_n)
+    if args.explicit_map:
+        for b in body:
+            b["tok"] = normalize(b["text"])
+        ex = align_explicit(body, texts_n)
+        al = [dict(verse=g["verse"], blocks=g["blocks"], sim=g["sim"]) for g in ex]
+        print("explicit map: %d blocks -> %d verses" % (len(body), len(texts_n)))
+    else:
+        al = align_blocks(body, texts_n)
     # a block whose transcript came back empty cannot be judged by text; the DP
     # still places it, but the build says so instead of hiding it
     empty = [i for i, b in enumerate(body) if len(b["tok"]) == 0]
@@ -462,6 +533,51 @@ def main():
         lb = body[g["body_blocks"][-1]]
         ke = [units[lb["kids"][-1]][1]] if lb["kids"] else []
         g["cut_from"] = (max(ke) - 0.08) if ke else g["end"]
+    # a pinned time inside a group means that group holds two verses: split it
+    # there and shift the labels of the groups that follow (the pin fixes the
+    # numbering; a merge below may then join them into one file again)
+    split_pins = set()
+    pin_path0 = os.path.join(work, "pinned.json")
+    if os.path.exists(pin_path0):
+        pins = json.load(open(pin_path0))
+        V = len(texts_n)
+        for k in sorted(pins, key=lambda x: float(pins[x]["time"])):
+            t = float(pins[k]["time"])
+            for gi, g in enumerate(groups):
+                if g["start"] < t < g["end"] - 0.2:
+                    newg = dict(g); newg["start"] = t; newg["verse"] = g["verse"] + 1
+                    g["end"] = t
+                    groups.insert(gi + 1, newg)
+                    for gg in groups[gi + 2:]:
+                        gg["verse"] += 1
+                    print("pinned split inside verse %d at %.2f" % (g["verse"], t))
+                    split_pins.add(k)
+                    break
+        while len(groups) > V:
+            last = groups.pop()
+            groups[-1]["end"] = max(groups[-1]["end"], last["end"])
+            print("merged the final two groups (last verse was recited in two parts)")
+
+    # merged verses: the recording teaches two verses as one unit (the sheikh
+    # ran verse A into verse B and the children repeated only B).  merge.json:
+    # {"merges": [[1, 2]]} -> one file for both verses.
+    merges = []
+    mp = os.path.join(work, "merge.json")
+    if os.path.exists(mp):
+        merges = [list(m) for m in json.load(open(mp)).get("merges", [])]
+        for pair in merges:
+            a, b = pair[0], pair[1]
+            ga = next((g for g in groups if g["verse"] == a), None)
+            gb = next((g for g in groups if g["verse"] == b), None)
+            if ga is None or gb is None:
+                print("MERGE_BLOCKS %s: verse not found" % pair)
+                continue
+            ga["end"] = max(ga["end"], gb["end"])
+            ga["cut_from"] = max(ga["cut_from"], gb["cut_from"])
+            ga["merged"] = list(pair)
+            groups = [g for g in groups if g["verse"] != b]
+            print("merged verses %s into one file (%.2f-%.2f)" % (pair, ga["start"], ga["end"]))
+
     # a block that runs into the next verse needs a cut inside the unit
     forced = {}
     for i, g in enumerate(groups):
@@ -527,6 +643,21 @@ def main():
         bounds.append((t, lvl))
     # the last file must run to the end of the master: stopping at the last
     # unit + 0.45 s cut the final word of the surah in several builds
+    # pinned boundaries: a human-checked time for a cut the automatic search
+    # cannot place (a verse the sheikh runs into the next one).  File is
+    # _work/pinned.json: {"<boundary number 1-based>": {"time": s, "reason": "..."}}
+    pin_path = os.path.join(work, "pinned.json")
+    pinned = {}
+    if os.path.exists(pin_path):
+        pinned = json.load(open(pin_path))
+        for k, v in pinned.items():
+            if k in split_pins:
+                continue
+            i = int(k) - 1
+            if 0 <= i < len(bounds):
+                bounds[i] = (float(v["time"]), float(db[min(len(db) - 1, int(float(v["time"]) / 0.010))]))
+                print("pinned boundary %s at %.2f (%s)" % (k, float(v["time"]), v.get("reason", "")[:60]))
+
     last_end = duration
     if seq_groups[-1]["end"] > last_end:
         last_end = seq_groups[-1]["end"]
@@ -551,6 +682,7 @@ def main():
         e["duration"] = round(dur, 3)
 
     manifest = dict(surah=args.surah, ayah_count=len(texts), bitrate=args.bitrate,
+                    merge_blocks=merges if merges else None,
                     channels=1, sample_rate=44100, source=os.path.abspath(args.audio),
                     teacher_repeat=True, pitch_adult_hz=segres["adult_hz"],
                     pitch_kids_hz=segres["kid_hz"], units=len(units), blocks=len(blocks),
@@ -562,8 +694,10 @@ def main():
         if "content" in e:
             rec["content"] = e["content"]
         else:
-            g = groups[e["ayah"] - 1]
+            g = next(x for x in groups if x["verse"] == e["ayah"])
             rec["sim"] = g["sim"]
+            if g.get("merged"):
+                rec["merged_verses"] = g["merged"]
             if g.get("needs_map"):
                 rec["needs_map"] = True
             rec["sheikh"] = [round(g["adult_start"], 2), round(g["adult_end"], 2)]
@@ -593,7 +727,10 @@ def main():
                 b += 1
             sil = (b - a) * 0.010
             status = "PASS" if lvl < -30 else "CHECK"
-            w.writerow([i + 1, round(t, 3), round(lvl, 1), round(sil, 2), status, ""])
+            if str(i + 1) in pinned:
+                status = "PINNED_BOUNDARY"
+            w.writerow([i + 1, round(t, 3), round(lvl, 1), round(sil, 2), status,
+                        pinned.get(str(i + 1), {}).get("reason", "")])
     print("wrote %d files" % len(entries))
 
 

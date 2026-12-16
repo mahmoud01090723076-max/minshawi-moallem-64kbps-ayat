@@ -49,7 +49,9 @@ def main():
     if s != 1 and verses_n[0][:4] == ["بسم", "الله", "الرحمن", "الرحيم"]:
         verses_n[0] = verses_n[0][4:]
     fails = []
-    expect = len(verses) + (0 if s in (1, 9) else 1)
+    merged = man.get("merge_blocks") or []
+    extra = sum(len(m) - 1 for m in merged)
+    expect = len(verses) + (0 if s in (1, 9) else 1) - extra
     files = [x for x in sorted(os.listdir(a.build)) if x.endswith(".mp3")]
     print("files %d  expected %d" % (len(files), expect))
     if len(files) != expect:
@@ -99,6 +101,11 @@ def main():
             if min(e_, ay["end"]) - max(s_, ay["start"]) > 0.15:
                 cov.add(c_)
         if cov != {1, 2}:
+            # a one- or two-word verse has no room for a repeat: accept it on
+            # coverage of whichever voice it has, and say so
+            if ay["ayah"] > 0 and len(verses_n[ay["ayah"] - 1]) <= 2 and cov:
+                short.append(ay["file"])
+                continue
             bad.append((ay["file"], sorted(cov)))
         elif (ay["end"] - ay["start"]) < 3.0:
             short.append(ay["file"])

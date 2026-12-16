@@ -86,7 +86,28 @@ except Exception as exc:
     print("TEXT GATE ERROR: %s" % exc)
     sys.exit(2)
 f.close()
+t5p = os.path.join(a.build, "t5.jsonl")
+t5c = {}
+if os.path.exists(t5p):
+    for line in open(t5p):
+        r = json.loads(line); t5c[r["k"]] = r["text"]
+t5f = open(t5p, "a")
+def cached_tr(ay, beam):
+    k = ckey(ay) + "|b%d" % beam
+    if k in t5c:
+        return t5c[k]
+    txt = transcribe_file(os.path.join(a.build, ay["file"]), beam)
+    t5f.write(json.dumps({"k": k, "text": txt}, ensure_ascii=False) + "\n"); t5f.flush()
+    t5c[k] = txt
+    return txt
+
 bad = 0
+gp = os.path.join(a.build, "grey.jsonl")
+grey = {}
+if os.path.exists(gp):
+    for line in open(gp):
+        r = json.loads(line); grey[r["k"]] = r["text"]
+gf = open(gp, "a")
 for ay in man["ayahs"]:
     txt = done.get(ckey(ay))
     if txt is None: continue
@@ -103,15 +124,22 @@ for ay in man["ayahs"]:
             en, at = sc, j
     if 0.35 < en < 0.55:
         # grey zone: usually the last slice of a long file is the children's
-        # repeat; re-read the file's tail on its own before judging
-        d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                                  "-of", "csv=p=0", os.path.join(a.build, ay["file"])],
-                                 capture_output=True, text=True).stdout.strip())
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.2f" % max(0, d - 12), "-i",
-                        os.path.join(a.build, ay["file"]), "-f", "wav", "/tmp/_fg.wav"], check=True)
-        sgs, _ = model.transcribe("/tmp/_fg.wav", language="ar", beam_size=5, temperature=0,
-                                  vad_filter=False, condition_on_previous_text=False)
-        gt = normalize(" ".join(x.text.strip() for x in sgs))
+        # repeat; re-read the file's tail on its own before judging.  Cached in
+        # grey.jsonl: the re-read is slow and the boundaries decide its key.
+        gk = ckey(ay)
+        if gk in grey:
+            gt = grey[gk]
+        else:
+            d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                      "-of", "csv=p=0", os.path.join(a.build, ay["file"])],
+                                     capture_output=True, text=True).stdout.strip())
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.2f" % max(0, d - 12), "-i",
+                            os.path.join(a.build, ay["file"]), "-f", "wav", "/tmp/_fg.wav"], check=True)
+            sgs, _ = model.transcribe("/tmp/_fg.wav", language="ar", beam_size=5, temperature=0,
+                                      vad_filter=False, condition_on_previous_text=False)
+            gt = normalize(" ".join(x.text.strip() for x in sgs))
+            gf.write(json.dumps({"k": gk, "text": gt}, ensure_ascii=False) + "\n"); gf.flush()
+            grey[gk] = gt
         if gt:
             gg = 0.0
             for j in range(0, max(1, len(gt) - L + 1)):
@@ -135,7 +163,7 @@ for ay in man["ayahs"]:
         print("ASR_ARTIFACT %s v%d: verse is %d token(s); accepted on coverage and durations"
               % (ay["file"], ay["ayah"], len(exp)))
     if not ok:
-        t5 = transcribe_file(os.path.join(a.build, ay["file"]), 5)
+        t5 = cached_tr(ay, 5)
         n5 = normalize(t5)
         if len(n5) >= 4:
             st5 = csim(n5[:5], exp[:4])
