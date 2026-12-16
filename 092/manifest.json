@@ -1,0 +1,359 @@
+{
+  "surah": 92,
+  "ayah_count": 20,
+  "bitrate": "64k",
+  "channels": 1,
+  "sample_rate": 44100,
+  "source": "/downloads/src/092-.mp3",
+  "teacher_repeat": true,
+  "pitch_adult_hz": 196.2,
+  "pitch_kids_hz": 395.6,
+  "units": 42,
+  "blocks": 21,
+  "range_start": 0.0,
+  "range_end": 238.08,
+  "ayahs": [
+    {
+      "ayah": 0,
+      "file": "092_000.mp3",
+      "start": 0.0,
+      "end": 10.3,
+      "duration": 10.3,
+      "content": "basmala"
+    },
+    {
+      "ayah": 1,
+      "file": "092_001.mp3",
+      "start": 10.3,
+      "end": 17.8,
+      "duration": 7.5,
+      "sim": 0.333,
+      "sheikh": [
+        10.45,
+        13.78
+      ],
+      "kids": [
+        14.07,
+        17.86
+      ]
+    },
+    {
+      "ayah": 2,
+      "file": "092_002.mp3",
+      "start": 17.8,
+      "end": 27.28,
+      "duration": 9.48,
+      "sim": 0.667,
+      "sheikh": [
+        17.86,
+        22.24
+      ],
+      "kids": [
+        22.61,
+        27.03
+      ]
+    },
+    {
+      "ayah": 3,
+      "file": "092_003.mp3",
+      "start": 27.28,
+      "end": 38.56,
+      "duration": 11.28,
+      "sim": 1.0,
+      "sheikh": [
+        27.47,
+        32.75
+      ],
+      "kids": [
+        33.05,
+        38.36
+      ]
+    },
+    {
+      "ayah": 4,
+      "file": "092_004.mp3",
+      "start": 38.56,
+      "end": 48.3,
+      "duration": 9.74,
+      "sim": 0.667,
+      "sheikh": [
+        38.71,
+        43.21
+      ],
+      "kids": [
+        43.59,
+        48.08
+      ]
+    },
+    {
+      "ayah": 5,
+      "file": "092_005.mp3",
+      "start": 48.3,
+      "end": 59.39,
+      "duration": 11.09,
+      "sim": 0.5,
+      "sheikh": [
+        48.44,
+        53.62
+      ],
+      "kids": [
+        54.01,
+        59.21
+      ]
+    },
+    {
+      "ayah": 6,
+      "file": "092_006.mp3",
+      "start": 59.39,
+      "end": 66.63,
+      "duration": 7.24,
+      "sim": 0.5,
+      "sheikh": [
+        59.51,
+        62.67
+      ],
+      "kids": [
+        63.04,
+        66.88
+      ]
+    },
+    {
+      "ayah": 7,
+      "file": "092_007.mp3",
+      "start": 66.63,
+      "end": 75.84,
+      "duration": 9.21,
+      "sim": 0.0,
+      "sheikh": [
+        66.88,
+        70.97
+      ],
+      "kids": [
+        71.29,
+        75.62
+      ]
+    },
+    {
+      "ayah": 8,
+      "file": "092_008.mp3",
+      "start": 75.84,
+      "end": 88.2,
+      "duration": 12.36,
+      "sim": 0.75,
+      "sheikh": [
+        76.0,
+        81.77
+      ],
+      "kids": [
+        82.13,
+        87.96
+      ]
+    },
+    {
+      "ayah": 9,
+      "file": "092_009.mp3",
+      "start": 88.2,
+      "end": 94.7,
+      "duration": 6.5,
+      "sim": 0.5,
+      "sheikh": [
+        88.23,
+        91.21
+      ],
+      "kids": [
+        91.5,
+        94.5
+      ]
+    },
+    {
+      "ayah": 10,
+      "file": "092_010.mp3",
+      "start": 94.7,
+      "end": 103.84,
+      "duration": 9.14,
+      "sim": 0.0,
+      "sheikh": [
+        94.85,
+        99.03
+      ],
+      "kids": [
+        99.38,
+        103.59
+      ]
+    },
+    {
+      "ayah": 11,
+      "file": "092_011.mp3",
+      "start": 103.84,
+      "end": 120.43,
+      "duration": 16.59,
+      "sim": 0.727,
+      "sheikh": [
+        104.04,
+        111.91
+      ],
+      "kids": [
+        112.33,
+        120.21
+      ]
+    },
+    {
+      "ayah": 12,
+      "file": "092_012.mp3",
+      "start": 120.43,
+      "end": 129.73,
+      "duration": 9.3,
+      "sim": 1.0,
+      "sheikh": [
+        120.58,
+        124.85
+      ],
+      "kids": [
+        125.2,
+        129.49
+      ]
+    },
+    {
+      "ayah": 13,
+      "file": "092_013.mp3",
+      "start": 129.73,
+      "end": 142.88,
+      "duration": 13.15,
+      "sim": 0.75,
+      "sheikh": [
+        129.83,
+        136.04
+      ],
+      "kids": [
+        136.41,
+        142.64
+      ]
+    },
+    {
+      "ayah": 14,
+      "file": "092_014.mp3",
+      "start": 142.88,
+      "end": 155.68,
+      "duration": 12.8,
+      "sim": 0.333,
+      "sheikh": [
+        143.06,
+        149.56
+      ],
+      "kids": [
+        149.56,
+        155.42
+      ]
+    },
+    {
+      "ayah": 15,
+      "file": "092_015.mp3",
+      "start": 155.68,
+      "end": 167.71,
+      "duration": 12.03,
+      "sim": 0.5,
+      "sheikh": [
+        155.86,
+        161.48
+      ],
+      "kids": [
+        161.83,
+        167.45
+      ]
+    },
+    {
+      "ayah": 16,
+      "file": "092_016.mp3",
+      "start": 167.71,
+      "end": 177.34,
+      "duration": 9.63,
+      "sim": 1.0,
+      "sheikh": [
+        167.78,
+        172.23
+      ],
+      "kids": [
+        172.72,
+        177.53
+      ]
+    },
+    {
+      "ayah": 17,
+      "file": "092_017.mp3",
+      "start": 177.34,
+      "end": 186.49,
+      "duration": 9.15,
+      "sim": 0.5,
+      "sheikh": [
+        177.53,
+        181.69
+      ],
+      "kids": [
+        181.69,
+        186.28
+      ]
+    },
+    {
+      "ayah": 18,
+      "file": "092_018.mp3",
+      "start": 186.49,
+      "end": 199.57,
+      "duration": 13.08,
+      "sim": 1.0,
+      "sheikh": [
+        186.62,
+        192.72
+      ],
+      "kids": [
+        192.72,
+        199.34
+      ]
+    },
+    {
+      "ayah": 19,
+      "file": "092_019.mp3",
+      "start": 199.57,
+      "end": 217.5,
+      "duration": 17.93,
+      "sim": 1.0,
+      "sheikh": [
+        199.74,
+        208.31
+      ],
+      "kids": [
+        208.73,
+        217.32
+      ]
+    },
+    {
+      "ayah": 20,
+      "file": "092_020.mp3",
+      "start": 217.5,
+      "end": 238.08,
+      "duration": 20.58,
+      "sim": 0.429,
+      "sheikh": [
+        217.62,
+        227.59
+      ],
+      "kids": [
+        227.88,
+        237.85
+      ],
+      "ayahs": [
+        20,
+        21
+      ],
+      "merged": true
+    }
+  ],
+  "merge_blocks": [
+    [
+      20,
+      21
+    ]
+  ],
+  "ayah_count_real": 21,
+  "note": "Ayahs 20+21 kept in one teaching block; A-A-K-K order leaves no safe cut between them.",
+  "total_duration": 238.081
+}
