@@ -1,0 +1,6 @@
+boundary,time,level_db,silence_s,status,note
+1,9.68,-45.2,0.27,PASS,
+2,12.35,-37.5,0.14,PASS,
+3,22.58,-43.1,0.49,PASS,
+# short_verse_exception: 103_001.mp3 (accepted on unit coverage)
+# short_verse_exception: 103_001.mp3 (accepted on unit coverage)

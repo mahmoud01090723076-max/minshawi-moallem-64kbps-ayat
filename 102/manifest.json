@@ -17,16 +17,16 @@
    "ayah": 0,
    "file": "102_000.mp3",
    "start": 0.0,
-   "end": 10.13,
-   "duration": 10.13,
+   "end": 10.14,
+   "duration": 10.14,
    "content": "basmala"
   },
   {
    "ayah": 1,
    "file": "102_001.mp3",
-   "start": 10.13,
+   "start": 10.14,
    "end": 17.43,
-   "duration": 7.3,
+   "duration": 7.29,
    "sim": 0.0,
    "sheikh": [
     10.29,
@@ -41,8 +41,8 @@
    "ayah": 2,
    "file": "102_002.mp3",
    "start": 17.43,
-   "end": 24.84,
-   "duration": 7.41,
+   "end": 24.86,
+   "duration": 7.43,
    "sim": 0.0,
    "sheikh": [
     17.61,
@@ -56,9 +56,9 @@
   {
    "ayah": 3,
    "file": "102_003.mp3",
-   "start": 24.84,
-   "end": 32.32,
-   "duration": 7.48,
+   "start": 24.86,
+   "end": 32.33,
+   "duration": 7.47,
    "sim": 1.0,
    "sheikh": [
     25.0,
@@ -72,8 +72,8 @@
   {
    "ayah": 4,
    "file": "102_004.mp3",
-   "start": 32.32,
-   "end": 42.67,
+   "start": 32.33,
+   "end": 42.68,
    "duration": 10.35,
    "sim": 0.75,
    "sheikh": [
@@ -88,9 +88,9 @@
   {
    "ayah": 5,
    "file": "102_005.mp3",
-   "start": 42.67,
+   "start": 42.68,
    "end": 53.81,
-   "duration": 11.14,
+   "duration": 11.13,
    "sim": 0.8,
    "sheikh": [
     42.79,
@@ -121,8 +121,8 @@
    "ayah": 7,
    "file": "102_007.mp3",
    "start": 61.11,
-   "end": 74.26,
-   "duration": 13.15,
+   "end": 74.27,
+   "duration": 13.16,
    "sim": 0.667,
    "sheikh": [
     61.24,
@@ -136,9 +136,9 @@
   {
    "ayah": 8,
    "file": "102_008.mp3",
-   "start": 74.26,
+   "start": 74.27,
    "end": 90.15,
-   "duration": 15.89,
+   "duration": 15.88,
    "sim": 0.727,
    "sheikh": [
     74.42,
