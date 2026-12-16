@@ -61,3 +61,4 @@ boundary,time,level_db,silence_s,status,note
 59,760.51,-52.4,0.54,PASS,
 60,779.56,-51.3,0.45,PASS,
 61,793.95,,,END,
+# tail: last file extended to the master end (794.540 s); the extra 0.59 s after the children's last word is silence -> TAIL_NOISE

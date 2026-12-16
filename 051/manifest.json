@@ -11,7 +11,7 @@
  "units": 142,
  "blocks": 71,
  "range_start": 0.0,
- "range_end": 793.95,
+ "range_end": 794.54,
  "ayahs": [
   {
    "ayah": 0,
@@ -977,7 +977,7 @@
    "ayah": 60,
    "file": "051_060.mp3",
    "start": 779.56,
-   "end": 793.95,
+   "end": 794.54,
    "sheikh": [
     779.79,
     786.91
@@ -987,8 +987,9 @@
     793.5
    ],
    "sim": 0.714,
-   "duration": 14.39
+   "duration": 14.98
   }
  ],
- "mapping": "explicit block map (recut_map.py)"
+ "mapping": "explicit block map (recut_map.py)",
+ "tail_note": "last file extended to the end of the master; the tail after the children's last word (0.59 s) is silence"
 }
